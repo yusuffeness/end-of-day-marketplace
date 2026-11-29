@@ -16,54 +16,46 @@
 
 -- Q1: Businesses whose monthly net collection exceeds the monthly average
 -- Net collection per business and month (ISLETME + SIPARIS + ODEME_ISLEMI,
--- with TESLIM_ALMA for the month). HAVING keeps the businesses above the
--- average net collection of all businesses with payments in the same month,
--- which a correlated subquery computes. The subqueries refer to the month
--- through the select alias ay: MySQL evaluates a column of a merged derived
--- table inside HAVING against the wrong group, so the month is not taken
--- from a derived table.
+-- with TESLIM_ALMA for the month). The CTE isletme_ay groups the payments by
+-- business and month (GROUP BY) and keeps the months in which the business
+-- has a successful charge (HAVING). The threshold comes from the subquery
+-- ay_ortalama: the average net collection of those businesses in the same
+-- month. Both are computed once and joined, so the platform's payments are
+-- aggregated in a single pass; an earlier version recomputed the average in
+-- a correlated subquery for every group and examined about 40 million rows
+-- on 250,000 orders (docs/performance.md). The comparison is made in WHERE
+-- on the joined averages, not in HAVING on a column of a derived table.
+WITH isletme_ay AS (
+    SELECT
+        s.isletme_id,
+        DATE_FORMAT(t.teslim_baslangic, '%Y-%m') AS ay,
+        SUM(CASE
+                WHEN o.islem_turu = 'TAHSILAT' AND o.durum = 'BASARILI' THEN o.tutar
+                WHEN o.islem_turu = 'IADE' AND o.durum = 'BASARILI' THEN -o.tutar
+                ELSE 0
+            END) AS net_tahsilat
+    FROM SIPARIS s
+    JOIN TESLIM_ALMA t ON t.siparis_id = s.siparis_id
+    JOIN ODEME_ISLEMI o ON o.siparis_id = s.siparis_id
+    GROUP BY s.isletme_id, DATE_FORMAT(t.teslim_baslangic, '%Y-%m')
+    HAVING SUM(o.islem_turu = 'TAHSILAT' AND o.durum = 'BASARILI') > 0
+),
+ay_ortalama AS (
+    SELECT ay, AVG(net_tahsilat) AS ortalama
+    FROM isletme_ay
+    GROUP BY ay
+)
 SELECT
-    DATE_FORMAT(t.teslim_baslangic, '%Y-%m') AS ay,
+    ia.ay,
     i.isletme_id,
     i.isletme_adi,
-    SUM(CASE
-            WHEN o.islem_turu = 'TAHSILAT' AND o.durum = 'BASARILI' THEN o.tutar
-            WHEN o.islem_turu = 'IADE' AND o.durum = 'BASARILI' THEN -o.tutar
-            ELSE 0
-        END) AS net_tahsilat,
-    (SELECT ROUND(AVG(m.net_tahsilat), 2)
-     FROM (SELECT s2.isletme_id,
-                  DATE_FORMAT(t2.teslim_baslangic, '%Y-%m') AS aylik,
-                  SUM(CASE
-                          WHEN o2.islem_turu = 'TAHSILAT' AND o2.durum = 'BASARILI' THEN o2.tutar
-                          WHEN o2.islem_turu = 'IADE' AND o2.durum = 'BASARILI' THEN -o2.tutar
-                          ELSE 0
-                      END) AS net_tahsilat
-           FROM SIPARIS s2
-           JOIN TESLIM_ALMA t2 ON t2.siparis_id = s2.siparis_id
-           JOIN ODEME_ISLEMI o2 ON o2.siparis_id = s2.siparis_id
-           GROUP BY s2.isletme_id, DATE_FORMAT(t2.teslim_baslangic, '%Y-%m')) m
-     WHERE m.aylik = ay) AS ay_ortalamasi
-FROM ISLETME i
-JOIN SIPARIS s ON s.isletme_id = i.isletme_id
-JOIN TESLIM_ALMA t ON t.siparis_id = s.siparis_id
-JOIN ODEME_ISLEMI o ON o.siparis_id = s.siparis_id
-GROUP BY ay, i.isletme_id, i.isletme_adi
-HAVING net_tahsilat > (SELECT AVG(m.net_tahsilat)
-                       FROM (SELECT s2.isletme_id,
-                                    DATE_FORMAT(t2.teslim_baslangic, '%Y-%m') AS aylik,
-                                    SUM(CASE
-                                            WHEN o2.islem_turu = 'TAHSILAT' AND o2.durum = 'BASARILI' THEN o2.tutar
-                                            WHEN o2.islem_turu = 'IADE' AND o2.durum = 'BASARILI' THEN -o2.tutar
-                                            ELSE 0
-                                        END) AS net_tahsilat
-                             FROM SIPARIS s2
-                             JOIN TESLIM_ALMA t2 ON t2.siparis_id = s2.siparis_id
-                             JOIN ODEME_ISLEMI o2 ON o2.siparis_id = s2.siparis_id
-                             GROUP BY s2.isletme_id, DATE_FORMAT(t2.teslim_baslangic, '%Y-%m')) m
-                       WHERE m.aylik = ay)
-ORDER BY ay, net_tahsilat DESC, i.isletme_adi;
-
+    ia.net_tahsilat,
+    ROUND(ao.ortalama, 2) AS ay_ortalamasi
+FROM isletme_ay ia
+JOIN ay_ortalama ao ON ao.ay = ia.ay
+JOIN ISLETME i ON i.isletme_id = ia.isletme_id
+WHERE ia.net_tahsilat > ao.ortalama
+ORDER BY ia.ay, ia.net_tahsilat DESC, i.isletme_adi;
 
 -- Q2: Businesses that sell more than the average of their district
 -- Units sold per business (ISLETME + SIPARIS + SIPARIS_KALEMI), over all

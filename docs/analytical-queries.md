@@ -23,10 +23,12 @@ October 2026 are fixed. Q2, Q3 and Q4 cover all time and include the one confirm
 
 - **Purpose:** find the businesses that collect more than the average business in the same month.
 - **Tables:** ISLETME, SIPARIS, ODEME_ISLEMI, and TESLIM_ALMA for the month.
-- **Structure:** GROUP BY month and business; HAVING compares the net collection with a correlated subquery that
-  averages the net collection of all businesses with payments in the same month. The subqueries refer to the month
-  through the select alias `ay`, because MySQL evaluates a column of a merged derived table inside HAVING against the
-  wrong group.
+- **Structure:** the common table expression `isletme_ay` groups the payments by business and month (GROUP BY) and
+  keeps only the groups with at least one successful charge (HAVING); the subquery `ay_ortalama` averages these net
+  collections per month. Both are joined with ISLETME, and WHERE keeps the businesses above their month's average.
+  The monthly averages are computed once, in a single pass over the payments. An earlier version compared each
+  group with a correlated subquery in HAVING, which computed the average again for every group and read about 41
+  million rows on 250,000 orders (see [performance.md](performance.md)).
 - **Output:** ay, isletme_id, isletme_adi, net_tahsilat, ay_ortalamasi.
 
 | ay | isletme_adi | net_tahsilat | ay_ortalamasi |

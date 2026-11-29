@@ -515,14 +515,16 @@ Notes on the other queries:
   an effect of the indexes).
 - **Analytical queries (Q1–Q5)** aggregate every order, payment or item of the platform. They read
   whole tables by design, and the plans do not change with the candidates, except that the optimizer
-  may pick a new index for a join without a gain. Their times are dominated by the aggregation and,
-  for Q1, by the correlated subquery that computes the monthly average again for each group. They run
-  in about two to seventeen seconds on 250,000 orders in this measurement, which is acceptable for
-  reports that run on demand. Differences of a few hundred milliseconds between the columns are
+  may pick a new index for a join without a gain. Their times are dominated by the aggregation. They run in a few
+  seconds on 250,000 orders, which is acceptable for reports that run on demand. Differences of a few hundred milliseconds between the columns are
   variation between runs. For Q4 the optimizer switches between two plans of similar cost (483,220 or
   727,535 rows examined) depending on the statistics, with similar times.
-  A faster Q1 would need a rewritten query (computing the monthly averages once in a derived table),
-  not an index.
+  Q1 was the exception: its first version compared every business and month with a correlated subquery
+  that computed the monthly average again for each group, about 16 seconds and 40.9 million rows examined
+  on this machine, and no candidate index changed that. It was rewritten instead: the net collection per
+  business and month and the monthly averages are now computed once in common table expressions and
+  joined, which returns the same rows and is about eight times faster (19.0 s to 2.2 s in a check on a
+  second machine with the same data set). The results above are measured with the rewritten query.
 
 ## Foreign key indexes
 
@@ -556,6 +558,6 @@ faster and let the customer's order list read only the page it shows (seven time
 little difference in time at this size). The payment index is
 dropped: the foreign key index already serves its queries. The analytical queries do not benefit from
 any candidate, because they aggregate whole tables; they stay within a few seconds on 250,000 orders,
-and the slowest one, Q1, would need a rewrite rather than an index. The price of the kept indexes is a
+and the slowest one, Q1, was made about eight times faster by rewriting the query rather than by an index. The price of the kept indexes is a
 slower insert into SIPARIS and PAKET_ILANI, which is small per order and paid once, against reads on
 every page view.
