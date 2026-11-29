@@ -5,6 +5,7 @@
 // server creates at most one order. Any change of the cart starts a new attempt.
 
 import { toKurus } from "./format.js";
+import { newRequestId } from "./request-id.js";
 
 const KEY = "eod.cart";
 
@@ -123,11 +124,11 @@ export function removeFromCart(listingId) {
   return cart;
 }
 
-/** The request id of the current order attempt, created once with crypto.randomUUID. */
+/** The request id of the current order attempt, created once. */
 export function orderRequestId() {
   const cart = loadCart();
   if (!cart.requestId) {
-    cart.requestId = window.crypto.randomUUID();
+    cart.requestId = newRequestId();
     saveCart(cart);
   }
   return cart.requestId;

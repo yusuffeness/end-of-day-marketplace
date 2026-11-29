@@ -6,6 +6,7 @@ import { api, ApiError } from "../api.js";
 import { clear, el, hideMessage, loading, showError, showMessage } from "../dom.js";
 import { formatDateTime, formatMoney, formatWindow, orderStatusLabel } from "../format.js";
 import { startPage } from "../layout.js";
+import { newRequestId } from "../request-id.js";
 
 const PAGE_SIZE = 10;
 const CANCEL_KEY = "eod.cancel.";
@@ -28,11 +29,11 @@ function cancelRequestId(orderId) {
     if (stored) {
       return stored;
     }
-    const created = window.crypto.randomUUID();
+    const created = newRequestId();
     window.sessionStorage.setItem(key, created);
     return created;
   } catch {
-    return window.crypto.randomUUID();
+    return newRequestId();
   }
 }
 
