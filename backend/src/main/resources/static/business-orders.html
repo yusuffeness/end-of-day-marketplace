@@ -17,48 +17,60 @@
       </div>
 
       <template id="orders-template">
-        <section class="panel">
-          <h2>Teslim doğrulama</h2>
-          <p class="muted">Müşterinin söylediği 6 haneli teslim kodunu girin. Teslim yalnızca teslim alma aralığında yapılabilir.</p>
-          <form id="verify-form" class="verify-form" novalidate>
-            <div class="field">
-              <label for="pickup-code">Teslim kodu</label>
-              <input id="pickup-code" name="code" type="text" inputmode="numeric" autocomplete="off" maxlength="6" pattern="[0-9]{6}" required>
-            </div>
-            <button type="submit" class="button">Teslim Et</button>
-          </form>
-          <div id="verify-message" class="message" hidden></div>
-        </section>
+        <div class="orders-layout">
+          <div>
+            <section class="panel verify-panel">
+              <h2>Teslim doğrulama</h2>
+              <p class="muted">Müşterinin söylediği 6 haneli teslim kodunu girin. Teslim yalnızca teslim alma aralığında yapılabilir.</p>
+              <form id="verify-form" class="verify-form" novalidate>
+                <div class="field">
+                  <label for="pickup-code">Teslim kodu</label>
+                  <div class="code-input" id="code-input">
+                    <div class="code-boxes" aria-hidden="true">
+                      <span></span><span></span><span></span><span></span><span></span><span></span>
+                    </div>
+                    <input id="pickup-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required>
+                  </div>
+                </div>
+                <button type="submit" class="button button-large">Teslim Et</button>
+              </form>
+              <div id="verify-message" class="message" hidden></div>
+            </section>
 
-        <section class="panel">
-          <h2>Siparişler</h2>
-          <form id="orders-filter" class="inline-form">
-            <div class="field">
-              <label for="orders-date">Teslim günü</label>
-              <input id="orders-date" name="date" type="date">
-            </div>
-            <div class="field">
-              <label for="orders-status">Durum</label>
-              <select id="orders-status" name="status">
-                <option value="">Tümü</option>
-                <option value="ONAYLANDI">Onaylandı, teslim bekliyor</option>
-                <option value="TESLIM_EDILDI">Teslim edildi</option>
-                <option value="IPTAL_EDILDI">İptal edildi</option>
-                <option value="TESLIM_ALINMADI">Teslim alınmadı</option>
-              </select>
-            </div>
-          </form>
-          <div id="orders-message" class="message" hidden></div>
-          <div id="orders"></div>
-          <nav id="orders-pager" class="pager" aria-label="Sipariş sayfaları" hidden></nav>
-        </section>
+          </div>
 
-        <section class="panel">
-          <h2>Bugün teslim alınmayan siparişler</h2>
-          <div id="missed-message" class="message" hidden></div>
-          <div id="missed"></div>
-          <nav id="missed-pager" class="pager" aria-label="Teslim alınmayan sipariş sayfaları" hidden></nav>
-        </section>
+          <div>
+          <section class="panel">
+            <h2>Siparişler</h2>
+            <form id="orders-filter" class="inline-form">
+              <div class="field">
+                <label for="orders-date">Teslim günü</label>
+                <input id="orders-date" name="date" type="date">
+              </div>
+              <div class="field">
+                <label for="orders-status">Durum</label>
+                <select id="orders-status" name="status">
+                  <option value="">Tümü</option>
+                  <option value="ONAYLANDI">Onaylandı, teslim bekliyor</option>
+                  <option value="TESLIM_EDILDI">Teslim edildi</option>
+                  <option value="IPTAL_EDILDI">İptal edildi</option>
+                  <option value="TESLIM_ALINMADI">Teslim alınmadı</option>
+                </select>
+              </div>
+            </form>
+            <div id="orders-message" class="message" hidden></div>
+            <div id="orders"></div>
+            <nav id="orders-pager" class="pager" aria-label="Sipariş sayfaları" hidden></nav>
+          </section>
+
+          <section class="panel">
+            <h2>Bugün teslim alınmayan siparişler</h2>
+            <div id="missed-message" class="message" hidden></div>
+            <div id="missed"></div>
+            <nav id="missed-pager" class="pager" aria-label="Teslim alınmayan sipariş sayfaları" hidden></nav>
+          </section>
+          </div>
+        </div>
       </template>
     </main>
   </body>

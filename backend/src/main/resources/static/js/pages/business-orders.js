@@ -31,32 +31,41 @@ function itemsText(order) {
 function ordersTable(orders) {
   return table(
     [
-      { label: "Sipariş", value: (order) => "#" + order.id },
-      { label: "Müşteri", value: (order) => order.customerName },
-      { label: "Paketler", value: itemsText },
-      { label: "Tutar", value: (order) => formatMoney(order.totalAmount), className: "number" },
+      { label: "Sipariş", value: (order) => el("span", { className: "order-number", text: "#" + order.id }) },
+      {
+        label: "Paketler",
+        value: (order) => [
+          el("span", { className: "cell-title", text: itemsText(order) }),
+          el("span", { className: "cell-note", text: order.customerName }),
+        ],
+      },
       {
         label: "Teslim alma aralığı",
         value: (order) => (order.pickup ? formatWindow(order.pickup.windowStart, order.pickup.windowEnd) : ""),
       },
+      { label: "Tutar", value: (order) => formatMoney(order.totalAmount), className: "number" },
       {
         label: "Durum",
-        value: (order) =>
+        value: (order) => [
           el("span", { className: "status status-" + order.status, text: orderStatusLabel(order.status) }),
-      },
-      {
-        label: "Teslim / iptal zamanı",
-        value: (order) =>
-          order.pickup && order.pickup.pickedUpAt
-            ? formatDateTime(order.pickup.pickedUpAt)
-            : order.cancelledAt
-              ? formatDateTime(order.cancelledAt)
-              : "",
+          statusTime(order),
+        ],
       },
     ],
     orders,
     (order) => "order-" + order.id,
   );
+}
+
+/** The moment of the pickup or of the cancellation, under the status. */
+function statusTime(order) {
+  if (order.pickup && order.pickup.pickedUpAt) {
+    return el("span", { className: "cell-note", text: "Teslim: " + formatDateTime(order.pickup.pickedUpAt) });
+  }
+  if (order.cancelledAt) {
+    return el("span", { className: "cell-note", text: "İptal: " + formatDateTime(order.cancelledAt) });
+  }
+  return null;
 }
 
 /** Loads one list into its container; resolves to false when the server refused the page. */
@@ -109,9 +118,44 @@ function loadMissed() {
   });
 }
 
+/** Shows the typed digits in the six boxes; the box that receives the next digit is marked. */
+function bindCodeBoxes(input) {
+  const wrapper = element("code-input");
+  const boxes = [...wrapper.querySelectorAll(".code-boxes span")];
+  const draw = () => {
+    const digits = input.value.replace(/\D/g, "").slice(0, 6);
+    if (digits !== input.value) {
+      input.value = digits;
+    }
+    const focused = document.activeElement === input;
+    boxes.forEach((box, index) => {
+      const digit = digits.charAt(index);
+      if (box.textContent !== digit) {
+        box.textContent = digit;
+        box.classList.toggle("filled", digit !== "");
+      }
+      box.classList.toggle("current", focused && index === Math.min(digits.length, 5));
+    });
+    wrapper.classList.remove("invalid");
+  };
+  for (const event of ["input", "focus", "blur"]) {
+    input.addEventListener(event, draw);
+  }
+  draw();
+  return {
+    draw,
+    shake() {
+      wrapper.classList.remove("invalid");
+      void wrapper.offsetWidth;
+      wrapper.classList.add("invalid");
+    },
+  };
+}
+
 function bindVerifyForm() {
   const form = element("verify-form");
   const input = element("pickup-code");
+  const boxes = bindCodeBoxes(input);
   const button = form.querySelector('button[type="submit"]');
   const message = element("verify-message");
   form.addEventListener("submit", async (event) => {
@@ -125,6 +169,7 @@ function bindVerifyForm() {
     const code = input.value.trim();
     if (!/^\d{6}$/.test(code)) {
       input.setAttribute("aria-invalid", "true");
+      boxes.shake();
       showMessage(message, "error", "Teslim kodu 6 haneli olmalıdır.");
       return;
     }
@@ -132,9 +177,16 @@ function bindVerifyForm() {
     try {
       const order = await api.post(businessPath(businessId, "/pickups/verify"), { code });
       input.value = "";
+      boxes.draw();
       showMessage(message, "success", "Sipariş #" + order.id + " teslim edildi.");
       await Promise.all([loadOrders(), loadMissed()]);
+      // The delivered order lights up once in the list, so that the owner sees which row changed.
+      const row = document.getElementById("order-" + order.id);
+      if (row) {
+        row.classList.add("flash");
+      }
     } catch (error) {
+      boxes.shake();
       showError(message, error);
     } finally {
       button.disabled = false;

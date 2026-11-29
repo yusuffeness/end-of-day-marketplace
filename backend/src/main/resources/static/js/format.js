@@ -123,3 +123,57 @@ export function formatWindow(start, end) {
   }
   return formatDateTime(start) + " – " + formatDateTime(end);
 }
+
+/** "19:00 – 20:00": only the times of a pickup window, for places where the day is clear. */
+export function formatTimes(start, end) {
+  if (!start || !end) {
+    return "";
+  }
+  return TIME.format(instant(start)) + " – " + TIME.format(instant(end));
+}
+
+/** "19:00" of a local Istanbul date-time. */
+export function formatTime(localDateTime) {
+  return localDateTime ? TIME.format(instant(localDateTime)) : "";
+}
+
+function durationText(milliseconds) {
+  const minutes = Math.max(1, Math.round(milliseconds / 60000));
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (hours === 0) {
+    return rest + " dk";
+  }
+  return rest === 0 ? hours + " sa" : hours + " sa " + rest + " dk";
+}
+
+const DAY_SCALE = 6 * 60 * 60 * 1000;
+
+/**
+ * Where the current moment stands against a pickup window: a short text for the card ("başlamasına 1 sa 12 dk",
+ * "bitmesine 25 dk", "sona erdi") and the share of the bar that is still filled (1 = plenty of time, 0 = over).
+ * The bar is a visual hint: it empties over the six hours before the end of the window.
+ */
+export function windowState(start, end) {
+  if (!start || !end) {
+    return { text: "", share: 0 };
+  }
+  const now = Date.now();
+  const startAt = instant(start).getTime();
+  const endAt = instant(end).getTime();
+  const share = Math.min(1, Math.max(0, (endAt - now) / DAY_SCALE));
+  if (now < startAt) {
+    return { text: "başlamasına " + durationText(startAt - now), share };
+  }
+  if (now < endAt) {
+    return { text: "bitmesine " + durationText(endAt - now), share };
+  }
+  return { text: "sona erdi", share: 0 };
+}
+
+/** The discount of a sale price against the normal price, in whole percent. */
+export function discountPercent(salePrice, normalPrice) {
+  const sale = toKurus(salePrice);
+  const normal = toKurus(normalPrice);
+  return normal > 0 ? Math.round(((normal - sale) * 100) / normal) : 0;
+}

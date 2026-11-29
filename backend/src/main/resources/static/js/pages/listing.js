@@ -2,8 +2,9 @@
 // a package of another business replaces the cart only after the user agrees.
 
 import { api } from "../api.js";
-import { clearFieldErrors, el, hideMessage, loading, setFieldError, showError, showMessage } from "../dom.js";
-import { businessTypeLabel, formatMoney, formatWindow } from "../format.js";
+import { clearFieldErrors, hideMessage, loading, setFieldError, showError, showMessage } from "../dom.js";
+import { businessTypeLabel, discountPercent, formatMoney, formatTimes, formatWindow, windowState } from "../format.js";
+import { openCartDrawer } from "../cart-drawer.js";
 import { addToCart, isOtherBusiness, loadCart, quantityOf } from "../cart.js";
 import { startPage, updateCartCounter } from "../layout.js";
 
@@ -26,15 +27,22 @@ function text(id, value) {
 function render() {
   text("listing-title", listing.title);
   document.title = listing.title + " · Gün Sonu";
-  text("listing-business", listing.businessName + " · " + businessTypeLabel(listing.businessType));
+  text("listing-type", businessTypeLabel(listing.businessType));
+  text("listing-business", listing.businessName + ", " + listing.district);
   text("listing-sale-price", formatMoney(listing.salePrice));
   text("listing-normal-price", formatMoney(listing.normalPrice));
+  const discount = discountPercent(listing.salePrice, listing.normalPrice);
+  text("listing-discount", discount > 0 ? "%" + discount + " indirim" : "");
   text("listing-description", listing.description);
   text("listing-allergens", listing.allergenInfo);
   text("listing-remaining", listing.remainingQuantity + " adet");
   text("listing-window", formatWindow(listing.pickupStart, listing.pickupEnd));
   text("listing-address", listing.address + ", " + listing.district + ", " + listing.city);
   text("listing-phone", listing.phone);
+  const state = windowState(listing.pickupStart, listing.pickupEnd);
+  text("listing-times", formatTimes(listing.pickupStart, listing.pickupEnd));
+  text("listing-left", state.text);
+  document.getElementById("listing-bar").style.width = Math.round(state.share * 100) + "%";
   const available = listing.status === "AKTIF" && listing.remainingQuantity > 0;
   form.hidden = !available;
   quantityInput.max = String(listing.remainingQuantity);
@@ -43,6 +51,15 @@ function render() {
   }
   article.hidden = false;
 }
+
+function step(delta) {
+  const current = Number.parseInt(quantityInput.value, 10) || 1;
+  const max = listing ? listing.remainingQuantity : 1;
+  quantityInput.value = String(Math.min(Math.max(1, current + delta), Math.max(1, max)));
+}
+
+document.getElementById("quantity-down").addEventListener("click", () => step(-1));
+document.getElementById("quantity-up").addEventListener("click", () => step(1));
 
 form.addEventListener("submit", (event) => {
   event.preventDefault();
@@ -75,8 +92,7 @@ form.addEventListener("submit", (event) => {
     return;
   }
   updateCartCounter();
-  showMessage(addMessage, "success", quantity + " adet sepete eklendi.");
-  addMessage.append(el("p", {}, [el("a", { text: "Sepete git", attrs: { href: "/cart.html" } })]));
+  openCartDrawer(listing.id, listing.title + ", " + quantity + " adet sepete eklendi.");
 });
 
 async function load() {

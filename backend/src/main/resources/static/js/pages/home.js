@@ -3,7 +3,15 @@
 
 import { api } from "../api.js";
 import { clear, clearFieldErrors, el, hideMessage, loading, setFieldError, showError, showMessage } from "../dom.js";
-import { businessTypeLabel, formatMoney, formatWindow } from "../format.js";
+import {
+  businessTypeLabel,
+  discountPercent,
+  formatMoney,
+  formatTime,
+  formatTimes,
+  formatWindow,
+  windowState,
+} from "../format.js";
 import { startPage } from "../layout.js";
 
 const PAGE_SIZE = 12;
@@ -78,21 +86,60 @@ function readForm() {
   return valid ? query : null;
 }
 
-function listingCard(listing) {
+const LOW_STOCK = 3;
+
+function listingCard(listing, index) {
   const link = el("a", { text: listing.title, attrs: { href: "/listing.html?id=" + encodeURIComponent(listing.id) } });
-  return el("li", { className: "card" }, [
-    el("h2", { className: "card-title" }, [link]),
-    el("p", { className: "card-business", text: listing.businessName + " · " + businessTypeLabel(listing.businessType) }),
-    el("p", { className: "muted", text: listing.district + ", " + listing.city }),
+  const discount = discountPercent(listing.salePrice, listing.normalPrice);
+  const state = windowState(listing.pickupStart, listing.pickupEnd);
+  const low = listing.remainingQuantity <= LOW_STOCK;
+  const card = el("li", { className: "card" }, [
+    el("div", { className: "card-top" }, [
+      el("span", { className: "type-chip", text: businessTypeLabel(listing.businessType) }),
+      discount > 0 ? el("span", { className: "discount", text: "%" + discount + " indirim" }) : null,
+    ]),
+    el("h3", { className: "card-title" }, [link]),
+    el("p", { className: "card-business", text: listing.businessName }),
+    el("p", { className: "card-place", text: listing.district + ", " + listing.city }),
     el("p", { className: "price" }, [
       el("span", { className: "price-sale", text: formatMoney(listing.salePrice) }),
-      " ",
       el("s", { className: "price-normal", text: formatMoney(listing.normalPrice) }),
     ]),
-    el("p", { text: "Kalan: " + listing.remainingQuantity + " adet" }),
-    el("p", { className: "muted", text: "Teslim alma: " + formatWindow(listing.pickupStart, listing.pickupEnd) }),
+    el("div", { className: "card-foot" }, [
+      el("p", { className: "window-row", attrs: { title: "Teslim alma: " + formatWindow(listing.pickupStart, listing.pickupEnd) } }, [
+        el("span", {}, ["Teslim ", el("strong", { text: formatTimes(listing.pickupStart, listing.pickupEnd) })]),
+        el("span", { text: state.text }),
+      ]),
+      el("div", { className: "window-bar", attrs: { "aria-hidden": "true" } }, [
+        el("i", { attrs: { style: "width:" + Math.round(state.share * 100) + "%" } }),
+      ]),
+      el("p", {
+        className: low ? "stock stock-low" : "stock",
+        text: low ? "Son " + listing.remainingQuantity + " adet" : listing.remainingQuantity + " adet kaldı",
+      }),
+    ]),
   ]);
+  card.style.setProperty("--i", String(index));
+  return card;
 }
+
+/** The three numbers of the hero, from the listings of the current page and the total count. */
+function showStats(page) {
+  const stats = document.getElementById("hero-stats");
+  if (page.totalItems === 0) {
+    stats.hidden = true;
+    return;
+  }
+  const discounts = page.items.map((listing) => discountPercent(listing.salePrice, listing.normalPrice));
+  const average = Math.round(discounts.reduce((sum, value) => sum + value, 0) / Math.max(1, discounts.length));
+  const first = page.items.map((listing) => listing.pickupStart).sort()[0];
+  document.getElementById("stat-count").textContent = String(page.totalItems);
+  document.getElementById("stat-discount").textContent = "%" + average;
+  document.getElementById("stat-first").textContent = formatTime(first);
+  stats.hidden = false;
+}
+
+let firstLoad = true;
 
 async function load() {
   const query = currentQuery();
@@ -113,10 +160,14 @@ async function load() {
   if (page.items.length === 0) {
     showMessage(message, "info", page.totalItems > 0 ? "Bu sayfada paket yok." : "Şu an alınabilir paket yok.");
   }
-  for (const listing of page.items) {
-    list.append(listingCard(listing));
+  page.items.forEach((listing, index) => list.append(listingCard(listing, index)));
+  // The cards come in one after the other only on the first load of the page.
+  list.classList.toggle("enter", firstLoad);
+  firstLoad = false;
+  if (page.page === 0 && !Object.keys(currentQuery()).some((name) => name !== "page")) {
+    showStats(page);
   }
-  count.textContent = page.totalItems + " paket bulundu.";
+  count.textContent = page.totalItems + " paket bulundu";
   count.hidden = page.totalItems === 0;
   const pages = Math.max(1, Math.ceil(page.totalItems / page.size));
   pageInfo.textContent = "Sayfa " + (page.page + 1) + " / " + pages;

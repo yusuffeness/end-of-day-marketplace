@@ -7,10 +7,25 @@
     <link rel="stylesheet" href="/css/main.css">
     <script type="module" src="/js/pages/home.js"></script>
   </head>
-  <body>
+  <body class="home">
     <header id="site-header" class="site-header"></header>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-scene" aria-hidden="true">
+        <div class="hero-glow"></div>
+        <div class="hero-sun"></div>
+        <div class="hero-horizon"></div>
+      </div>
+      <div class="hero-inner">
+        <h1 id="hero-title">Gün bitmeden yetiş.</h1>
+        <p>Fırınların, kafelerin ve lokantaların gün sonunda kalan ürünleri, indirimli fiyatla. Seç, öde, teslim saatinde gidip al.</p>
+        <ul id="hero-stats" class="hero-stats" hidden>
+          <li><b id="stat-count"></b><span>alınabilir paket</span></li>
+          <li><b id="stat-discount"></b><span>ortalama indirim</span></li>
+          <li><b id="stat-first"></b><span>ilk teslim saati</span></li>
+        </ul>
+      </div>
+    </section>
     <main id="main" class="container">
-      <h1>Alınabilir paketler</h1>
       <form id="filters" class="filters" novalidate>
         <div class="field">
           <label for="city">Şehir</label>
@@ -44,8 +59,11 @@
           <button type="button" id="reset-filters" class="button button-secondary">Temizle</button>
         </div>
       </form>
+      <div class="results-head">
+        <h2 id="result-count" hidden></h2>
+        <span class="muted">Teslim saati yaklaşanlar önce</span>
+      </div>
       <div id="listings-message" class="message" hidden></div>
-      <p id="result-count" class="muted" hidden></p>
       <ul id="listings" class="cards"></ul>
       <nav id="pager" class="pager" aria-label="Sayfalar" hidden>
         <button type="button" id="previous-page" class="button button-secondary">Önceki</button>

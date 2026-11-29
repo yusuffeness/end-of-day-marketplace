@@ -10,39 +10,60 @@
   <body>
     <header id="site-header" class="site-header"></header>
     <main id="main" class="container">
-      <p><a href="/index.html">← Paketlere dön</a></p>
+      <a class="back-link" href="/index.html">‹ Paketlere dön</a>
       <div id="listing-message" class="message" hidden></div>
-      <article id="listing" class="panel" hidden>
-        <h1 id="listing-title"></h1>
-        <p id="listing-business" class="card-business"></p>
-        <p class="price">
-          <span id="listing-sale-price" class="price-sale"></span>
-          <s id="listing-normal-price" class="price-normal"></s>
-        </p>
-        <dl class="details">
-          <dt>Açıklama</dt>
-          <dd id="listing-description"></dd>
-          <dt>Alerjen bilgisi</dt>
-          <dd id="listing-allergens"></dd>
-          <dt>Kalan adet</dt>
-          <dd id="listing-remaining"></dd>
-          <dt>Teslim alma aralığı</dt>
-          <dd id="listing-window"></dd>
-          <dt>İşletme adresi</dt>
-          <dd id="listing-address"></dd>
-          <dt>İşletme telefonu</dt>
-          <dd id="listing-phone"></dd>
-        </dl>
-        <form id="add-form" class="inline-form" novalidate>
-          <div class="field">
-            <label for="quantity">Adet</label>
-            <input id="quantity" name="quantity" type="number" min="1" step="1" value="1" required aria-describedby="quantity-error">
-            <span class="field-error" id="quantity-error" data-error-for="quantity"></span>
+      <div id="listing" class="listing-layout" hidden>
+        <article class="listing-main">
+          <header class="listing-band">
+            <span id="listing-type" class="type-chip"></span>
+            <h1 id="listing-title"></h1>
+            <p id="listing-business" class="card-business"></p>
+          </header>
+          <div class="listing-body">
+            <p id="listing-description" class="listing-description"></p>
+            <dl class="details">
+              <dt>Alerjen bilgisi</dt>
+              <dd id="listing-allergens"></dd>
+              <dt>Kalan adet</dt>
+              <dd id="listing-remaining"></dd>
+              <dt>Teslim alma aralığı</dt>
+              <dd id="listing-window"></dd>
+              <dt>İşletme adresi</dt>
+              <dd id="listing-address"></dd>
+              <dt>İşletme telefonu</dt>
+              <dd id="listing-phone"></dd>
+            </dl>
           </div>
-          <button type="submit" class="button">Sepete ekle</button>
-        </form>
-        <div id="add-message" class="message" hidden></div>
-      </article>
+        </article>
+        <aside class="buy-box" aria-label="Satın alma">
+          <p class="price">
+            <span id="listing-sale-price" class="price-sale"></span>
+            <s id="listing-normal-price" class="price-normal"></s>
+          </p>
+          <p id="listing-discount" class="discount"></p>
+          <div class="buy-window">
+            <p class="window-row">
+              <span>Teslim <strong id="listing-times"></strong></span>
+              <span id="listing-left"></span>
+            </p>
+            <div class="window-bar" aria-hidden="true"><i id="listing-bar"></i></div>
+          </div>
+          <form id="add-form" novalidate>
+            <div class="quantity-row">
+              <label for="quantity">Adet</label>
+              <div class="stepper">
+                <button type="button" id="quantity-down" aria-label="Bir azalt">−</button>
+                <input id="quantity" name="quantity" type="number" min="1" step="1" value="1" required aria-describedby="quantity-error">
+                <button type="button" id="quantity-up" aria-label="Bir artır">+</button>
+              </div>
+            </div>
+            <p class="field-error" id="quantity-error" data-error-for="quantity"></p>
+            <button type="submit" class="button button-large button-block">Sepete ekle</button>
+          </form>
+          <div id="add-message" class="message" hidden></div>
+          <p class="buy-note">Ödeme, sepette siparişi onaylarken demo olarak alınır.</p>
+        </aside>
+      </div>
     </main>
   </body>
 </html>

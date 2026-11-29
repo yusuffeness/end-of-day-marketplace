@@ -8,9 +8,20 @@
     <script type="module" src="/js/pages/login.js"></script>
   </head>
   <body>
-    <header id="site-header" class="site-header">
-      <div class="topbar"><a class="brand" href="/index.html">Gün Sonu</a></div>
-    </header>
+    <div class="auth">
+    <aside class="auth-side">
+      <a class="brand" href="/index.html"><span class="brand-sun" aria-hidden="true"></span>Gün Sonu</a>
+      <div>
+        <h2>Gün bitmeden yetiş.</h2>
+        <p>Fırınların, kafelerin ve lokantaların gün sonunda kalan ürünleri indirimli fiyatla. İşletmeler de satamadıklarını israf etmeden satar.</p>
+      </div>
+      <div class="hero-scene" aria-hidden="true">
+        <div class="hero-glow"></div>
+        <div class="hero-sun"></div>
+        <div class="hero-horizon"></div>
+      </div>
+    </aside>
+    <div class="auth-main">
     <main id="main" class="container narrow">
       <div class="tabs" role="tablist">
         <button type="button" role="tab" id="tab-login" class="tab" aria-selected="true" aria-controls="login-form">Giriş yap</button>
@@ -31,7 +42,7 @@
           <input id="login-password" name="password" type="password" autocomplete="current-password" required aria-describedby="login-password-error">
           <span class="field-error" id="login-password-error" data-error-for="password"></span>
         </div>
-        <button type="submit" class="button">Giriş yap</button>
+        <button type="submit" class="button button-large button-block">Giriş yap</button>
       </form>
 
       <form id="register-form" class="form panel" role="tabpanel" aria-labelledby="tab-register" novalidate hidden>
@@ -67,8 +78,10 @@
           <input id="register-password-repeat" name="passwordRepeat" type="password" autocomplete="new-password" required aria-describedby="register-password-repeat-error">
           <span class="field-error" id="register-password-repeat-error" data-error-for="passwordRepeat"></span>
         </div>
-        <button type="submit" class="button">Kayıt ol</button>
+        <button type="submit" class="button button-large button-block">Kayıt ol</button>
       </form>
     </main>
+    </div>
+    </div>
   </body>
 </html>

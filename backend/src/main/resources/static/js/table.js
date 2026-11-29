@@ -17,7 +17,9 @@ export function table(columns, rows, rowId) {
     const cells = columns.map((column) => {
       const value = column.value(row);
       const cell = el("td", { className: column.className, attrs: { "data-label": column.label } });
-      if (value instanceof Node) {
+      if (Array.isArray(value)) {
+        cell.append(...value.filter((part) => part !== null && part !== undefined));
+      } else if (value instanceof Node) {
         cell.append(value);
       } else if (value !== null && value !== undefined) {
         cell.textContent = String(value);
