@@ -172,8 +172,8 @@ class SchemaConstraintsIntegrationTest extends OwnerTransactionTest {
         assertRejectedByForeignKey(foreignKey, () -> data.insertUserRole(row));
     }
 
-    // The application never deletes users (report 5.2), so eod_app has no DELETE privilege on KULLANICI. These tests run
-    // as eod_owner (see OwnerTransactionTest), so the foreign key delete rules can be proven directly.
+    // The application never deletes users (report 5.2), so eod_app has no DELETE privilege on KULLANICI. These tests
+    // run as eod_owner (see OwnerTransactionTest), so the foreign key delete rules can be proven directly.
 
     @Test
     void deletingUserAlsoDeletesTheirRoleAssignments() {

@@ -42,15 +42,20 @@ class PrivilegesIntegrationTest extends IntegrationTest {
 
     @Test
     void reportAccountActsThroughTheReportRole() {
-        assertThat(ReportJdbc.client().sql("SELECT CURRENT_ROLE()").query(String.class).single())
+        assertThat(ReportJdbc.client()
+                        .sql("SELECT CURRENT_ROLE()")
+                        .query(String.class)
+                        .single())
                 .isEqualTo("`eod_role_report`@`%`");
     }
 
     @Test
     void appAccountHoldsNoDirectPrivilegeOnTheSchema() {
         // SHOW GRANTS FOR a named account lists only what was granted to that account itself, not to its roles.
-        List<String> grants =
-                jdbcClient.sql("SHOW GRANTS FOR 'eod_app'@'%'").query(String.class).list();
+        List<String> grants = jdbcClient
+                .sql("SHOW GRANTS FOR 'eod_app'@'%'")
+                .query(String.class)
+                .list();
 
         assertThat(grants)
                 .contains("GRANT `eod_role_app`@`%` TO `eod_app`@`%`")
@@ -117,7 +122,9 @@ class PrivilegesIntegrationTest extends IntegrationTest {
     void appAccountCannotCreateRoles() {
         assertFailsWithErrorCode(
                 ER_TABLEACCESS_DENIED_ERROR,
-                () -> jdbcClient.sql("INSERT INTO ROL (rol_adi) VALUES ('DENETCI')").update());
+                () -> jdbcClient
+                        .sql("INSERT INTO ROL (rol_adi) VALUES ('DENETCI')")
+                        .update());
     }
 
     @Test
