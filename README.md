@@ -57,6 +57,10 @@ What the application covers:
    ```
 
 > **Warning:** `docker compose down -v` deletes the database volume; the init script runs again only on a fresh volume.
+>
+> The init script creates the database accounts and their roles (eod_role_app, eod_role_report), which migration V8
+> needs. A volume created before the roles were introduced must be recreated once: `docker compose down -v` for the
+> development database and `docker compose --profile perf down -v` for the performance database.
 
 5. Start the backend with the `dev` profile. It reads the database settings from the `.env` file in the repository root, applies the Flyway migrations and loads the demo data.
 
@@ -156,6 +160,17 @@ python -m venv .venv
 ```
 
 `docker compose down -v` without `--profile perf` keeps the performance volume.
+
+## Database accounts
+
+The application never connects as the schema owner. Privileges are granted with GRANT to MySQL roles and the
+accounts receive them only through their default role (init script and `V8__grant_privileges_to_roles.sql`):
+
+| Database account | Role | Privileges |
+| --- | --- | --- |
+| eod_owner | - | Owns the schema; runs the Flyway migrations, the triggers, the event and the procedure run as it |
+| eod_app | eod_role_app | SELECT and INSERT on the tables, UPDATE only on the columns the application changes, DELETE only on KULLANICI_ROL |
+| eod_report | eod_role_report | SELECT on the six report views only |
 
 ## Documentation
 

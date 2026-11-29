@@ -11,10 +11,7 @@ import java.util.Map;
 import org.assertj.core.api.recursive.comparison.RecursiveComparisonConfiguration;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.transaction.annotation.Transactional;
-import tr.edu.etu.endofday.support.IntegrationTest;
+import tr.edu.etu.endofday.support.OwnerTransactionTest;
 
 /**
  * Proves the values and the shape of the reporting views of V4__create_report_views.sql.
@@ -30,11 +27,10 @@ import tr.edu.etu.endofday.support.IntegrationTest;
  * </ul>
  *
  * <p>March therefore has 3 orders, 1 of them cancelled, and 3 units sold (the 3 units of the cancelled order are not
- * counted); April has 1 order and 4 units sold. The views are read as eod_app inside the test transaction, which is
+ * counted); April has 1 order and 4 units sold. The views are read as eod_owner inside the test transaction, which is
  * rolled back afterwards.
  */
-@Transactional
-class ReportViewsIntegrationTest extends IntegrationTest {
+class ReportViewsIntegrationTest extends OwnerTransactionTest {
 
     private static final List<String> VIEWS = List.of(
             "v_order_summary",
@@ -49,9 +45,6 @@ class ReportViewsIntegrationTest extends IntegrationTest {
 
     private static final LocalDateTime MARCH = BASE_TIME.minusHours(1);
     private static final LocalDateTime APRIL = LocalDateTime.of(2026, 4, 10, 12, 0);
-
-    @Autowired
-    private JdbcClient jdbcClient;
 
     private SchemaTestData data;
     private long businessId;

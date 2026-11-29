@@ -8,23 +8,17 @@ import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.transaction.annotation.Transactional;
-import tr.edu.etu.endofday.support.IntegrationTest;
 import tr.edu.etu.endofday.support.OwnerJdbc;
+import tr.edu.etu.endofday.support.OwnerTransactionTest;
 
 /**
  * Proves proc_mark_not_picked_up and its schedule evt_mark_not_picked_up (V3__create_not_picked_up_event.sql).
  *
  * <p>The procedure compares pickup windows with the database clock, so the windows are placed relative to the
- * application clock, which runs in the same time zone. The tests call the procedure as eod_app inside a transaction
+ * application clock, which runs in the same time zone. The tests call the procedure as eod_owner inside a transaction
  * that is rolled back afterwards; the scheduled event never sees this uncommitted data.
  */
-@Transactional
-class NotPickedUpProcedureIntegrationTest extends IntegrationTest {
-
-    @Autowired
-    private JdbcClient jdbcClient;
+class NotPickedUpProcedureIntegrationTest extends OwnerTransactionTest {
 
     @Autowired
     private Clock clock;

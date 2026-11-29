@@ -11,6 +11,8 @@ import org.springframework.dao.DataAccessException;
 final class SqlErrorAssertions {
 
     static final int ER_TABLEACCESS_DENIED_ERROR = 1142;
+    static final int ER_COLUMNACCESS_DENIED_ERROR = 1143;
+    static final int ER_PROCACCESS_DENIED_ERROR = 1370;
 
     private static final String SIGNAL_SQL_STATE = "45000";
 

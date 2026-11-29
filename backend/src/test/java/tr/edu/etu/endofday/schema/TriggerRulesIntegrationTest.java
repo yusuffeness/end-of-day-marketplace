@@ -12,21 +12,14 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.transaction.annotation.Transactional;
-import tr.edu.etu.endofday.support.IntegrationTest;
+import tr.edu.etu.endofday.support.OwnerTransactionTest;
 
 /**
  * Proves the cross-table business rules EOD-001 to EOD-008 enforced by the triggers of V2__create_triggers.sql. Each
  * rule is exercised with valid changes that must be stored and invalid ones that must be rejected with SQLSTATE 45000
- * and exactly that rule code. Every test runs as eod_app in its own transaction, which is rolled back afterwards.
+ * and exactly that rule code. Every test runs as eod_owner in its own transaction, which is rolled back afterwards.
  */
-@Transactional
-class TriggerRulesIntegrationTest extends IntegrationTest {
-
-    @Autowired
-    private JdbcClient jdbcClient;
+class TriggerRulesIntegrationTest extends OwnerTransactionTest {
 
     private SchemaTestData data;
 

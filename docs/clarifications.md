@@ -6,7 +6,8 @@ This file records details the project report left open and how they were resolve
 | --- | --- | --- |
 | 7.1 | Technology versions | Java 25 LTS, Spring Boot 4.1, MySQL 8.4 LTS, Maven Wrapper; versions pinned in the repository. |
 | 7.1 | Data access | MySQL Connector/J over JDBC through Spring JdbcClient with named parameters; no ORM. |
-| 7.3 | Database accounts | eod_owner (schema owner, runs migrations), eod_app (application: SELECT, INSERT, UPDATE, EXECUTE), eod_report (read-only, views only). |
+| 7.3 | Database accounts | eod_owner (schema owner, runs migrations), eod_app (application), eod_report (read-only, views only). |
+| 7.3 | Role-based access | privileges are granted to the MySQL roles eod_role_app and eod_role_report, which are the default roles of eod_app and eod_report; the accounts hold no privilege of their own (V8 revokes the earlier direct grants). eod_role_app gets SELECT and INSERT on the tables it writes, UPDATE only on the columns the application changes, DELETE only on KULLANICI_ROL, no INSERT on ROL, no EXECUTE and no access to the views; eod_role_report gets SELECT on the six report views only. |
 | 7.3 | Database name and encoding | end_of_day, utf8mb4 with utf8mb4_turkish_ci, server time zone +03:00. |
 | 7.3 | Password hashing | BCrypt with cost factor 12. |
 | 8.1 | Bulk loading | Python generator writes CSV files loaded with LOAD DATA LOCAL INFILE. |

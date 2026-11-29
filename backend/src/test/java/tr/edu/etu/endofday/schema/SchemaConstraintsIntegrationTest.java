@@ -14,31 +14,23 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
-import tr.edu.etu.endofday.support.IntegrationTest;
-import tr.edu.etu.endofday.support.OwnerJdbc;
+import tr.edu.etu.endofday.support.OwnerTransactionTest;
 
 /**
  * Proves every single-table constraint of the schema: each rule is exercised with a valid row that must be stored and
  * with an invalid row that must be rejected for exactly that rule, identified by the MySQL error code and by the name
- * of the violated constraint or column. Every test runs in its own transaction, which is rolled back afterwards,
- * except the two delete tests, which use the eod_owner connection and clean up after themselves.
+ * of the violated constraint or column. Every test runs as eod_owner in its own transaction, which is rolled back
+ * afterwards (see OwnerTransactionTest).
  */
-@Transactional
-class SchemaConstraintsIntegrationTest extends IntegrationTest {
+class SchemaConstraintsIntegrationTest extends OwnerTransactionTest {
 
     private static final int ER_DUP_ENTRY = 1062;
     private static final int ER_BAD_NULL_ERROR = 1048;
     private static final int ER_ROW_IS_REFERENCED_2 = 1451;
     private static final int ER_NO_REFERENCED_ROW_2 = 1452;
     private static final int ER_CHECK_CONSTRAINT_VIOLATED = 3819;
-
-    @Autowired
-    private JdbcClient jdbcClient;
 
     private SchemaTestData data;
 
@@ -180,54 +172,30 @@ class SchemaConstraintsIntegrationTest extends IntegrationTest {
         assertRejectedByForeignKey(foreignKey, () -> data.insertUserRole(row));
     }
 
-    // The application never deletes users (report 5.2), so eod_app has no DELETE privilege. The two tests below prove
-    // the foreign key delete rules of the schema through the eod_owner connection instead. That connection commits
-    // every statement, so these tests run outside the test transaction and remove their own rows.
+    // The application never deletes users (report 5.2), so eod_app has no DELETE privilege on KULLANICI. These tests run
+    // as eod_owner (see OwnerTransactionTest), so the foreign key delete rules can be proven directly.
 
     @Test
-    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     void deletingUserAlsoDeletesTheirRoleAssignments() {
-        JdbcClient owner = OwnerJdbc.client();
-        SchemaTestData ownerData = new SchemaTestData(owner);
-        long userId = ownerData.createUser();
-        try {
-            ownerData.insertUserRole(ownerData.userRoleRow(userId, ownerData.roleId("MUSTERI")));
+        long userId = data.createUser();
+        data.insertUserRole(data.userRoleRow(userId, data.roleId("MUSTERI")));
 
-            int deleted = deleteUser(owner, userId);
+        int deleted = deleteUser(jdbcClient, userId);
 
-            assertThat(deleted).isEqualTo(1);
-            assertThat(ownerData.count(
-                            "SELECT COUNT(*) FROM KULLANICI_ROL WHERE kullanici_id = :id", Map.of("id", userId)))
-                    .isZero();
-        } finally {
-            deleteUser(owner, userId);
-        }
+        assertThat(deleted).isEqualTo(1);
+        assertThat(data.count("SELECT COUNT(*) FROM KULLANICI_ROL WHERE kullanici_id = :id", Map.of("id", userId)))
+                .isZero();
     }
 
     @Test
-    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     void rejectsDeletingUserWhoHasOrders() {
-        JdbcClient owner = OwnerJdbc.client();
-        SchemaTestData ownerData = new SchemaTestData(owner);
-        long customerId = ownerData.createUser();
-        long businessOwnerId = ownerData.createUser();
-        long businessId = ownerData.insertBusiness(ownerData.businessRow(businessOwnerId));
-        long orderId = ownerData.createOrder(customerId, businessId);
-        try {
-            assertRejected(ER_ROW_IS_REFERENCED_2, "`fk_siparis_musteri_id`", () -> deleteUser(owner, customerId));
-            assertThat(ownerData.count(
-                            "SELECT COUNT(*) FROM KULLANICI WHERE kullanici_id = :id", Map.of("id", customerId)))
-                    .isEqualTo(1);
-        } finally {
-            owner.sql("DELETE FROM SIPARIS WHERE siparis_id = :id")
-                    .param("id", orderId)
-                    .update();
-            owner.sql("DELETE FROM ISLETME WHERE isletme_id = :id")
-                    .param("id", businessId)
-                    .update();
-            deleteUser(owner, customerId);
-            deleteUser(owner, businessOwnerId);
-        }
+        long customerId = data.createUser();
+        long businessId = data.insertBusiness(data.businessRow(data.createUser()));
+        data.createOrder(customerId, businessId);
+
+        assertRejected(ER_ROW_IS_REFERENCED_2, "`fk_siparis_musteri_id`", () -> deleteUser(jdbcClient, customerId));
+        assertThat(data.count("SELECT COUNT(*) FROM KULLANICI WHERE kullanici_id = :id", Map.of("id", customerId)))
+                .isEqualTo(1);
     }
 
     // ISLETME

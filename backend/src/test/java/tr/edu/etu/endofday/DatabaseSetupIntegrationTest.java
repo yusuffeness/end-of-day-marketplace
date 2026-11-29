@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import tr.edu.etu.endofday.support.IntegrationTest;
+import tr.edu.etu.endofday.support.OwnerJdbc;
 
 class DatabaseSetupIntegrationTest extends IntegrationTest {
 
@@ -53,7 +54,8 @@ class DatabaseSetupIntegrationTest extends IntegrationTest {
 
     @Test
     void flywayCreatesItsSchemaHistoryTable() {
-        Integer tables = jdbcClient
+        // eod_app holds no privilege on the history table, so information_schema shows it only to the owner.
+        Integer tables = OwnerJdbc.client()
                 .sql("SELECT COUNT(*) FROM information_schema.TABLES"
                         + " WHERE TABLE_SCHEMA = :schema AND TABLE_NAME = :table")
                 .param("schema", "end_of_day")

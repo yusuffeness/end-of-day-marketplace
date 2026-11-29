@@ -19,8 +19,12 @@ names the violated constraint, key or column.
 | 1048 | ER_BAD_NULL_ERROR | NULL written to a NOT NULL column |
 | - | - | Valid insert, must succeed |
 
-Methods marked with (P) are parameterized; the values they run with are listed in the rule column. Methods marked
-with (O) run through the eod_owner connection; all others run as the application account eod_app.
+Methods marked with (P) are parameterized; the values they run with are listed in the rule column. The constraint,
+trigger, procedure and view tests run as the schema owner eod_owner, each in its own transaction that is rolled back
+afterwards (`support/OwnerTransactionTest`): they prove rules of the database itself, and since
+`V8__grant_privileges_to_roles.sql` the application account may no longer do everything these tests need (insert
+roles, change recorded amounts, call the procedure, read the views). What the application account may do is proven
+separately in [Privileges](#privileges).
 
 The rows used by these tests also satisfy the cross-table rules of the triggers (for example, reviews are written for
 delivered orders and pickups are verified by the business owner), so that each test fails only for the constraint it
@@ -56,8 +60,8 @@ All methods below belong to `SchemaConstraintsIntegrationTest`.
 | KULLANICI_ROL | `pk_kullanici_rol`: the same role twice | `rejectsSameRoleTwiceForOneUser` | 1062 |
 | KULLANICI_ROL | NOT NULL: kullanici_id, rol_id | `rejectsUserRoleWithoutRequiredValue` (P) | 1048 |
 | KULLANICI_ROL | `fk_kullanici_rol_kullanici_id`, `fk_kullanici_rol_rol_id` | `rejectsUserRoleReferencingMissingRow` (P) | 1452 |
-| KULLANICI_ROL | `fk_kullanici_rol_kullanici_id` ON DELETE CASCADE | `deletingUserAlsoDeletesTheirRoleAssignments` (O) | - |
-| SIPARIS | `fk_siparis_musteri_id` ON DELETE RESTRICT | `rejectsDeletingUserWhoHasOrders` (O) | 1451 |
+| KULLANICI_ROL | `fk_kullanici_rol_kullanici_id` ON DELETE CASCADE | `deletingUserAlsoDeletesTheirRoleAssignments` | - |
+| SIPARIS | `fk_siparis_musteri_id` ON DELETE RESTRICT | `rejectsDeletingUserWhoHasOrders` | 1451 |
 | ISLETME | `chk_isletme_isletme_turu`: FIRIN, KAFE, RESTORAN | `acceptsEveryBusinessType` (P) | - |
 | ISLETME | `chk_isletme_isletme_turu`: 'MARKET' | `rejectsUnknownBusinessType` | 3819 |
 | ISLETME | `chk_isletme_isletme_turu` is case-sensitive: 'kafe' | `rejectsLowercaseBusinessType` | 3819 |
@@ -141,14 +145,13 @@ All methods below belong to `SchemaConstraintsIntegrationTest`.
 
 `deletingUserAlsoDeletesTheirRoleAssignments` and `rejectsDeletingUserWhoHasOrders` prove the ON DELETE behaviour of
 foreign keys, which needs a KULLANICI row to be deleted. The application never deletes users physically (report 5.2),
-so eod_app has no DELETE privilege on KULLANICI and is not given one for these tests. They run through a separate eod_owner
-connection (`support/OwnerJdbc`) that exists only for schema tests and is never used by application code. That
-connection commits every statement, so both tests run outside the test transaction, create their own rows and remove
-them in a `finally` block, leaving nothing behind for other tests.
+so eod_app has no DELETE privilege on KULLANICI and is not given one for these tests. Like the rest of the class they
+run as eod_owner (`support/OwnerJdbc`, a connection that exists only for tests and is never used by application code),
+inside the rolled-back test transaction, so they leave nothing behind for other tests.
 
 ## Trigger rules
 
-`TriggerRulesIntegrationTest` proves the cross-table rules of `V2__create_triggers.sql` as eod_app, each test in its own
+`TriggerRulesIntegrationTest` proves the cross-table rules of `V2__create_triggers.sql` as eod_owner, each test in its own
 rolled-back transaction. A rejection is accepted only with SQLSTATE 45000 and a message that starts with the expected
 code (see [error-codes.md](error-codes.md)).
 
@@ -212,9 +215,9 @@ repeated 10 times with the same expected result.
 
 ## Not-picked-up procedure and event
 
-`NotPickedUpProcedureIntegrationTest` calls `proc_mark_not_picked_up()` as eod_app in a rolled-back transaction.
-Pickup windows are placed relative to the application clock. The event definition is read through the eod_owner
-connection, because `information_schema.EVENTS` lists events only to accounts with the EVENT privilege.
+`NotPickedUpProcedureIntegrationTest` calls `proc_mark_not_picked_up()` as eod_owner in a rolled-back transaction; eod_app has no EXECUTE privilege, because the
+application never calls the procedure (only the event does).
+Pickup windows are placed relative to the application clock.
 
 | Object | Rule | Test method | Expected result |
 | --- | --- | --- | --- |
@@ -227,29 +230,44 @@ connection, because `information_schema.EVENTS` lists events only to accounts wi
 ## Report views
 
 `ReportViewsIntegrationTest` loads a small data set that can be checked by hand (described in the class comment) and
-reads the views as eod_app in a rolled-back transaction.
+reads the views as eod_owner in a rolled-back transaction.
 
 | View | Rule | Test method | Expected result |
 | --- | --- | --- | --- |
 | v_order_summary | kalem_sayisi and toplam_tutar per order, including an order without items | `orderSummaryCountsItemsAndTotalsEveryOrder` | hand-computed rows |
 | v_business_sales | One row per month; cancelled orders count in siparis_sayisi and iptal_sayisi but not in satilan_adet | `businessSalesGroupsByMonthAndExcludesCancelledUnits` | hand-computed rows |
 | v_payment_summary | Successful charge, successful refunds only, net_tutar = tahsilat_tutari - iade_tutari | `paymentSummaryNetsSuccessfulRefundsAgainstTheSuccessfulCharge` | hand-computed rows |
-| all | Exactly the three report views exist | `schemaContainsExactlyTheThreeReportViews` | - |
+| v_order_summary | adet adds up the item quantities of each order | `orderSummaryAddsUpTheItemQuantities` | hand-computed rows |
+| all | Exactly the six report views exist | `schemaContainsExactlyTheReportViews` | - |
 | all | Column names and order of each view | `viewsHaveExactlyTheDocumentedColumns` | - |
 | all | No ad, soyad, eposta, telefon, parola_ozeti or adres column | `viewsExposeNoPersonalColumns` | - |
 
 ## Privileges
 
-`PrivilegesIntegrationTest` proves the account privileges of the init script and `V5__grant_table_privileges.sql`.
-eod_report statements run through a separate test-only connection (`support/ReportJdbc`). Refused DDL statements run
-outside a transaction, because MySQL commits implicitly around DDL. 1142 is ER_TABLEACCESS_DENIED_ERROR.
+`PrivilegesIntegrationTest` proves the role-based access control of the init script and
+`V8__grant_privileges_to_roles.sql`. The init script creates the roles eod_role_app and eod_role_report, grants them
+to eod_app and eod_report and makes them their default roles; V8 grants the privileges to the roles and revokes every
+privilege the accounts held directly. eod_report statements run through a separate test-only connection
+(`support/ReportJdbc`). Refused statements run outside a transaction, because MySQL checks privileges before it
+touches a row and commits implicitly around DDL. 1142 is ER_TABLEACCESS_DENIED_ERROR, 1143 ER_COLUMNACCESS_DENIED_ERROR
+and 1370 ER_PROCACCESS_DENIED_ERROR.
 
 | Account | Rule | Test method | Expected error code |
 | --- | --- | --- | --- |
+| eod_app | Active role is eod_role_app | `appAccountActsThroughTheApplicationRole` | - |
+| eod_report | Active role is eod_role_report | `reportAccountActsThroughTheReportRole` | - |
+| eod_app | No privilege granted to the account itself, only the role | `appAccountHoldsNoDirectPrivilegeOnTheSchema` | - |
+| eod_report | No privilege granted to the account itself, only the role | `reportAccountHoldsNoDirectPrivilegeOnTheSchema` | - |
+| eod_app | UPDATE on the columns the application changes (KULLANICI.telefon, aktif_mi) | `appAccountCanUpdateTheColumnsTheApplicationChanges` | - |
+| eod_app | No UPDATE on KULLANICI.eposta, ISLETME.yetkili_id, PAKET_ILANI.isletme_id, SIPARIS.isletme_id, TESLIM_ALMA.teslim_kodu | `appAccountCannotUpdateOtherColumns` (P) | 1143 |
+| eod_app | No UPDATE on ODEME_ISLEMI, SIPARIS_KALEMI, DEGERLENDIRME, ROL | `appAccountCannotChangeRecordedRows` (P) | 1142 |
+| eod_app | No INSERT on ROL | `appAccountCannotCreateRoles` | 1142 |
+| eod_app | No EXECUTE on proc_mark_not_picked_up | `appAccountCannotCallTheProcedure` | 1370 |
+| eod_app | No SELECT on the report views | `appAccountCannotReadReportViews` | 1142 |
 | eod_app | DELETE on KULLANICI_ROL | `appAccountCanDeleteRoleAssignments` | - |
 | eod_app | No DELETE on SIPARIS | `appAccountCannotDeleteOrders` | 1142 |
 | eod_app | No DROP | `appAccountCannotDropTables` | 1142 |
 | eod_app | No ALTER | `appAccountCannotAlterTables` | 1142 |
 | eod_app | No GRANT | `appAccountCannotGrantPrivileges` | 1142 |
-| eod_report | SELECT on v_order_summary, v_business_sales, v_payment_summary | `reportAccountCanReadEveryReportView` (P) | - |
+| eod_report | SELECT on the six report views | `reportAccountCanReadEveryReportView` (P) | - |
 | eod_report | No SELECT on KULLANICI, SIPARIS | `reportAccountCannotReadBaseTables` (P) | 1142 |
