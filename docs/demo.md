@@ -21,6 +21,44 @@ All demo accounts are fictional and exist only in the local dev database; they s
 | Administrator | `selin.aydemir@ornek.test` | section 3 |
 | Applicant without approval | `ayten.koc@ornek.test` (Koç Simit Fırını, BEKLEMEDE) | section 3 |
 
+## Setting up the demo machine (the day before, about 30 minutes)
+
+The demo runs on a machine that has not run the project yet. Its databases live in Docker volumes on that
+machine; nothing of another team member's local data is needed. Requirements: JDK 25, Docker Desktop, Git
+and Python 3.12+. The commands are for PowerShell on Windows; the README lists the macOS and Linux forms.
+
+1. Get the latest `main`: `git pull`.
+2. Copy `.env.example` to `.env` and fill in your own passwords. If a local MySQL already uses port 3306,
+   set `MYSQL_PORT=3307`.
+3. Start both databases from the repository root:
+
+   ```powershell
+   docker compose up -d
+   docker compose --profile perf up -d mysql-perf
+   ```
+
+4. Create the schema of the perf database, including the indexes of V7: in `backend`, start the
+   application once with the perf profile and stop it (Ctrl+C) after `Started EndOfDayBackendApplication`.
+
+   ```powershell
+   $env:MYSQL_PORT = "3308"; .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=perf"
+   ```
+
+5. Generate and load the 250,000 orders in `datagen`, in a new PowerShell window so that `MYSQL_PORT`
+   is not set (about two minutes). All 22 checks at the end must print `OK`.
+
+   ```powershell
+   python -m venv .venv
+   .venv\Scripts\pip install -e ".[dev]"
+   .venv\Scripts\python generate.py
+   .venv\Scripts\python load.py --reset
+   ```
+
+The generated dates follow the day of generation, so the row counts may differ slightly from
+[data-generation.md](data-generation.md). The times in [performance.md](performance.md) were measured on
+another machine; the plans of the EXPLAIN comparison in section 6 are the same on any machine, only the
+milliseconds differ.
+
 ## Before the demo (about 15 minutes before)
 
 1. Start Docker Desktop. From the repository root, start both databases:
