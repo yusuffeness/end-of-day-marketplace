@@ -21,7 +21,7 @@ The row counts of every table are listed in the generated section below.
 
 `datagen/measure.py` does every step and writes the tables of this document between the "results"
 markers; nothing is copied by hand. Running it again (`.venv/bin/python measure.py` in `datagen/`, about
-15 minutes) reproduces the tables; the times change slightly from run to run.
+5 to 15 minutes depending on the machine) reproduces the tables; the times change slightly from run to run.
 
 1. **Queries.** The application queries are copied verbatim from the repository classes
    (`ListingRepository`, `OrderRepository`, `BusinessOrderRepository`, `BusinessReportRepository`,
@@ -506,8 +506,8 @@ After:
 | Index | Decision | Reason |
 | --- | --- | --- |
 | `idx_paket_ilani_isletme_durum_baslangic` on PAKET_ILANI (isletme_id, durum, teslim_baslangic) | kept | The listing search of the home page (A1) joins every approved business to its listings and keeps the active ones whose window has not started. Without the index MySQL reads all listings of each business through the foreign key index and filters them; with it, it reads only the active listings with a future window, a range of the index. This is the largest gain of all candidates. The owner's listing page filters on the same columns. |
-| `idx_siparis_isletme_zaman` on SIPARIS (isletme_id, olusturulma_zamani) | kept | The four statements of the business report (A4) select the orders of one business in a date range by creation time. The index turns "all orders of the business" into "the orders of the month": the rows examined drop about six times (19,724 to 3,220) and the time about three to four times in this measurement. |
-| `idx_siparis_musteri_zaman` on SIPARIS (musteri_id, olusturulma_zamani) | kept | "My orders" (A2) shows the newest orders of a customer first. With the index MySQL reads them in index order and stops after the first page; without it, it reads every order of the customer and sorts them. The rows examined drop about seven times (780 to 113) for the customer with the most orders; the time is a few milliseconds either way at this size (3.6 to 3.0 ms here), so the gain in time is small but grows with the number of orders of a customer, and the sort disappears from the plan. |
+| `idx_siparis_isletme_zaman` on SIPARIS (isletme_id, olusturulma_zamani) | kept | The four statements of the business report (A4) select the orders of one business in a date range by creation time. The index turns "all orders of the business" into "the orders of the month": the rows examined drop about six times (19,717 to 3,189) and the time about three to four times in this measurement. |
+| `idx_siparis_musteri_zaman` on SIPARIS (musteri_id, olusturulma_zamani) | kept | "My orders" (A2) shows the newest orders of a customer first. With the index MySQL reads them in index order and stops after the first page; without it, it reads every order of the customer and sorts them. The rows examined drop about seven times (744 to 109) for the customer with the most orders; the time is a few milliseconds either way at this size (2.3 to 1.5 ms here), so the gain in time is small but grows with the number of orders of a customer, and the sort disappears from the plan. |
 | `idx_odeme_islemi_siparis_tur_durum` on ODEME_ISLEMI (siparis_id, islem_turu, durum) | dropped | Its only users are the refund subqueries of A2 and A3 and the payment statement of A4. An order has one to three payments, and the foreign key index on siparis_id already finds them; the index saves a few row reads but no measurable time. It makes inserting a payment, which happens in the order and cancellation transactions, slower. |
 
 Notes on the other queries:
@@ -523,16 +523,16 @@ Notes on the other queries:
   an effect of the indexes).
 - **Analytical queries (Q1–Q5)** aggregate every order, payment or item of the platform. They read
   whole tables by design, and the plans do not change with the candidates, except that the optimizer
-  may pick a new index for a join without a gain. Their times are dominated by the aggregation. They run in a few
-  seconds on 250,000 orders, which is acceptable for reports that run on demand. Differences of a few hundred milliseconds between the columns are
-  variation between runs. For Q4 the optimizer switches between two plans of similar cost (483,220 or
-  727,535 rows examined) depending on the statistics, with similar times.
+  may pick a new index for a join without a gain. Their times are dominated by the aggregation. They run in about one to
+  two seconds on 250,000 orders, which is acceptable for reports that run on demand. Differences of a few hundred milliseconds between the columns are
+  variation between runs. For Q4 the optimizer switches between two plans of similar cost (483,369 or
+  727,792 rows examined) depending on the statistics, with similar times.
   Q1 was the exception: its first version compared every business and month with a correlated subquery
   that computed the monthly average again for each group, about 16 seconds and 40.9 million rows examined
   on this machine, and no candidate index changed that. It was rewritten instead: the net collection per
   business and month and the monthly averages are now computed once in common table expressions and
-  joined, which returns the same rows and is about eight times faster (19.0 s to 2.2 s in a check on a
-  second machine with the same data set). The results above are measured with the rewritten query.
+  joined, which returns the same rows, examines about 53,000 rows instead of 40.9 million and runs in
+  about 0.8 seconds, some twenty times faster. The results above are measured with the rewritten query.
 
 ## Foreign key indexes
 
@@ -560,12 +560,12 @@ that use the indexes run on every page view.
 ## Conclusion
 
 Three of the four candidates of the report are kept. The index on listings makes the most frequent
-query of the application, the home page, about thirteen times faster and lets it read a few thousand
+query of the application, the home page, about ten times faster and lets it read a few thousand
 index entries instead of every listing. The two SIPARIS indexes make the business report three to four times
 faster and let the customer's order list read only the page it shows (seven times fewer rows, with
 little difference in time at this size). The payment index is
 dropped: the foreign key index already serves its queries. The analytical queries do not benefit from
-any candidate, because they aggregate whole tables; they stay within a few seconds on 250,000 orders,
-and the slowest one, Q1, was made about eight times faster by rewriting the query rather than by an index. The price of the kept indexes is a
+any candidate, because they aggregate whole tables; they stay within about two seconds on 250,000 orders,
+and the slowest one, Q1, was made about twenty times faster by rewriting the query rather than by an index. The price of the kept indexes is a
 slower insert into SIPARIS and PAKET_ILANI, which is small per order and paid once, against reads on
 every page view.

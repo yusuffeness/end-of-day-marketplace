@@ -156,7 +156,7 @@ python -m venv .venv
 .venv/bin/pip install -e ".[dev]"        # Windows: .venv\Scripts\pip install -e ".[dev]"
 .venv/bin/python generate.py             # about one minute; writes out/*.csv
 .venv/bin/python load.py --reset         # about one minute; loads and runs verify.sql
-.venv/bin/python measure.py              # about 20 minutes; measures the indexes, rewrites docs/performance.md
+.venv/bin/python measure.py              # 5 to 20 minutes; measures the indexes, rewrites docs/performance.md
 ```
 
 `docker compose down -v` without `--profile perf` keeps the performance volume.
