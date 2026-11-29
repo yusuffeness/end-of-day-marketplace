@@ -143,6 +143,22 @@ same steps with the screenshots in `docs/screenshots/`.
 
 ### 4. Transaction and concurrency (1.5 minutes, Efe Deniz Kahvecioğlu)
 
+First show one transaction rolling back. In `docs/api.http`, run "Place an order whose payment is
+declined" (after the sign-in and listing requests above it). The answer is 402 EOD-017. The backend
+terminal (dev profile) shows the transaction manager lines for that request:
+
+```text
+Creating new transaction with name [...]: PROPAGATION_REQUIRED,ISOLATION_READ_COMMITTED
+Switching JDBC Connection [...] to manual commit          <- BEGIN
+Initiating transaction rollback
+Rolling back JDBC transaction on Connection [...]         <- ROLLBACK
+```
+
+Explain: the order row, its items and the stock decrease were already written inside the transaction;
+the declined charge throws, so all of them are rolled back and the listing still shows the same
+remaining quantity. A successful order ends with `Committing JDBC transaction` (COMMIT) instead.
+
+Then the concurrency test.
 In the `backend/` terminal, run the concurrency test (it starts its own MySQL container, about one
 minute; start it at the beginning of section 3 so that it finishes in time):
 

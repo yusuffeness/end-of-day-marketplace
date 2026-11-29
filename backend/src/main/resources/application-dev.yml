@@ -5,3 +5,6 @@ spring:
 logging:
   level:
     tr.edu.etu.endofday: DEBUG
+    # Shows where each transaction begins, commits or rolls back (demo section 4).
+    org.springframework.jdbc.support.JdbcTransactionManager: DEBUG
+    org.springframework.jdbc.datasource.DataSourceTransactionManager: DEBUG
