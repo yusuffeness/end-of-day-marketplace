@@ -56,24 +56,24 @@ readable by the application accounts. All times are in milliseconds.
 | --- | --- |
 | MySQL | 8.4.13 |
 | Buffer pool | 1024 MB |
-| Database size (data and indexes, baseline) | 222 MB |
+| Database size (data and indexes, baseline) | 212 MB |
 | KULLANICI | 20,000 |
 | KULLANICI_ROL | 21,204 |
 | ISLETME | 1,500 |
-| PAKET_ILANI | 203,353 |
+| PAKET_ILANI | 203,205 |
 | SIPARIS | 250,000 |
-| SIPARIS_KALEMI | 273,474 |
-| ODEME_ISLEMI | 270,828 |
+| SIPARIS_KALEMI | 273,572 |
+| ODEME_ISLEMI | 270,706 |
 | TESLIM_ALMA | 250,000 |
-| DEGERLENDIRME | 79,771 |
+| DEGERLENDIRME | 79,740 |
 
 ### Queries and parameters
 
 | Key | Query | Parameters |
 | --- | --- | --- |
-| A1 | Listing search: İstanbul, FIRIN, at most 100 TL, purchasable now | now = 2026-11-25 23:29:00 |
-| A2 | My orders: first page of the customer with the most orders | customer 19750 with 667 orders |
-| A3 | Business orders: one day of the business with the most orders | business 805 (4620 orders), day 2026-09-13 |
+| A1 | Listing search: İstanbul, FIRIN, at most 100 TL, purchasable now | now = 2026-11-28 23:28:00 |
+| A2 | My orders: first page of the customer with the most orders | customer 19750 with 635 orders |
+| A3 | Business orders: one day of the business with the most orders | business 805 (4620 orders), day 2026-10-26 |
 | A4 | Business report: one month of the business with the most orders (four statements) | business 805, 2026-10-01 to 2026-10-31 |
 | A5 | Pickup verification: order by pickup code | code of the newest order |
 | Q1 | Businesses whose monthly net collection exceeds the monthly average | - |
@@ -88,16 +88,16 @@ Before: only the indexes of the primary, unique and foreign keys. After: the ind
 
 | Query | Before (ms) | After (ms) | Speed-up | Rows examined before | Rows examined after | Access before | Access after |
 | --- | ---: | ---: | ---: | ---: | ---: | --- | --- |
-| A1 | 109.5 | 8.2 | 13.4x | 39,131 | 1,663 | i: table scan; p: fk_paket_ilani_isletme_id | i: table scan; p: idx_paket_ilani_isletme_durum_baslangic |
-| A2 | 3.6 | 3.0 | 1.2x | 780 | 113 | s: fk_siparis_musteri_id; i: PRIMARY; t: PRIMARY; d: PRIMARY; k: PRIMARY; o: fk_odeme_islemi_siparis_id | s: idx_siparis_musteri_zaman; i: PRIMARY; t: PRIMARY; d: PRIMARY; k: PRIMARY; o: fk_odeme_islemi_siparis_id |
-| A3 | 28.8 | 26.5 | 1.1x | 13,953 | 13,953 | s: fk_siparis_isletme_id; k: PRIMARY; t: PRIMARY | s: fk_siparis_isletme_id; k: PRIMARY; t: PRIMARY |
-| A4 | 43.2 | 12.2 | 3.5x | 19,724 | 3,220 | s: fk_siparis_isletme_id; k: PRIMARY; o: fk_odeme_islemi_siparis_id; d: PRIMARY | s: idx_siparis_isletme_zaman; k: PRIMARY; o: fk_odeme_islemi_siparis_id; d: PRIMARY |
-| A5 | 1.0 | 1.7 | 0.6x | 1 | 1 | constant row (unique key) | constant row (unique key) |
-| Q1 | 16058.1 | 17392.6 | 0.9x | 40,861,175 | 40,861,175 | i: table scan; s: fk_siparis_isletme_id; t: PRIMARY; o: fk_odeme_islemi_siparis_id | i: table scan; s: fk_siparis_isletme_id; t: PRIMARY; o: fk_odeme_islemi_siparis_id |
-| Q2 | 4612.5 | 4752.6 | 1.0x | 610,037 | 610,037 | i: table scan; s: fk_siparis_isletme_id; k: PRIMARY | i: table scan; s: fk_siparis_isletme_id; k: PRIMARY |
-| Q3 | 3821.3 | 3567.2 | 1.1x | 163,763 | 163,763 | r: table scan; k: table scan; p: PRIMARY; i: PRIMARY; s: PRIMARY | r: table scan; k: table scan; p: PRIMARY; i: PRIMARY; s: PRIMARY |
-| Q4 | 2456.4 | 2369.3 | 1.0x | 727,535 | 727,535 | u: uq_kullanici_eposta; s2: fk_siparis_musteri_id; s: fk_siparis_musteri_id; i: PRIMARY | u: uq_kullanici_eposta; s2: fk_siparis_musteri_id; s: fk_siparis_musteri_id; i: PRIMARY |
-| Q5 | 1968.1 | 1979.4 | 1.0x | 1,007,886 | 1,007,886 | i: table scan; s: fk_siparis_isletme_id; t: PRIMARY; s2: table scan | i: table scan; s: fk_siparis_isletme_id; t: PRIMARY; s2: table scan |
+| A1 | 46.0 | 4.4 | 10.5x | 39,068 | 1,658 | i: table scan; p: fk_paket_ilani_isletme_id | i: table scan; p: idx_paket_ilani_isletme_durum_baslangic |
+| A2 | 2.3 | 1.5 | 1.5x | 744 | 109 | s: fk_siparis_musteri_id; i: PRIMARY; t: PRIMARY; d: PRIMARY; k: PRIMARY; o: fk_odeme_islemi_siparis_id | s: idx_siparis_musteri_zaman; i: PRIMARY; t: PRIMARY; d: PRIMARY; k: PRIMARY; o: fk_odeme_islemi_siparis_id |
+| A3 | 13.7 | 13.6 | 1.0x | 13,952 | 13,952 | s: fk_siparis_isletme_id; k: PRIMARY; t: PRIMARY | s: fk_siparis_isletme_id; k: PRIMARY; t: PRIMARY |
+| A4 | 19.9 | 5.7 | 3.5x | 19,717 | 3,189 | s: fk_siparis_isletme_id; k: PRIMARY; o: fk_odeme_islemi_siparis_id; d: PRIMARY | s: idx_siparis_isletme_zaman; k: PRIMARY; o: fk_odeme_islemi_siparis_id; d: PRIMARY |
+| A5 | 0.7 | 0.6 | 1.1x | 1 | 1 | constant row (unique key) | constant row (unique key) |
+| Q1 | 813.9 | 788.0 | 1.0x | 52,757 | 52,757 | ia: table scan; t: table scan; s: PRIMARY; o: fk_odeme_islemi_siparis_id; i: PRIMARY; ao: covering index lookup; isletme_ay: table scan | ia: table scan; t: table scan; s: PRIMARY; o: fk_odeme_islemi_siparis_id; i: PRIMARY; ao: covering index lookup; isletme_ay: table scan |
+| Q2 | 1973.2 | 2002.4 | 1.0x | 610,430 | 610,430 | i: table scan; s: fk_siparis_isletme_id; k: PRIMARY | i: table scan; s: fk_siparis_isletme_id; k: PRIMARY |
+| Q3 | 1995.6 | 1997.6 | 1.0x | 163,882 | 163,882 | r: table scan; k: table scan; p: PRIMARY; i: PRIMARY; s: PRIMARY | r: table scan; k: table scan; p: PRIMARY; i: PRIMARY; s: PRIMARY |
+| Q4 | 786.9 | 1279.4 | 0.6x | 483,369 | 727,792 | i: table scan; s: fk_siparis_isletme_id; s2: fk_siparis_musteri_id; u: PRIMARY | u: uq_kullanici_eposta; s2: fk_siparis_musteri_id; s: fk_siparis_musteri_id; i: PRIMARY |
+| Q5 | 889.9 | 874.3 | 1.0x | 1,007,740 | 1,007,740 | i: table scan; s: fk_siparis_isletme_id; t: PRIMARY; s2: table scan | i: table scan; s: fk_siparis_isletme_id; t: PRIMARY; s2: table scan |
 
 ### Each candidate added in turn
 
@@ -105,16 +105,16 @@ Each column adds one more candidate to the previous one. Median time in millisec
 
 | Query | baseline | +idx_siparis_isletme_zaman | +idx_siparis_musteri_zaman | +idx_paket_ilani_isletme_durum_baslangic | +idx_odeme_islemi_siparis_tur_durum | V7 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| A1 | 109.5 (39,131) | 109.4 (39,131) | 94.0 (39,131) | 7.7 (1,663) | 9.0 (1,663) | 8.2 (1,663) |
-| A2 | 3.6 (780) | 4.4 (780) | 2.6 (113) | 2.5 (113) | 3.4 (93) | 3.0 (113) |
-| A3 | 28.8 (13,953) | 27.5 (13,953) | 28.3 (13,953) | 24.9 (13,953) | 29.2 (13,921) | 26.5 (13,953) |
-| A4 | 43.2 (19,724) | 12.0 (3,220) | 14.2 (3,220) | 10.1 (3,220) | 10.0 (3,220) | 12.2 (3,220) |
-| A5 | 1.0 (1) | 2.1 (1) | 1.3 (1) | 1.3 (1) | 1.0 (1) | 1.7 (1) |
-| Q1 | 16058.1 (40,861,175) | 15915.1 (40,861,175) | 16902.0 (40,861,175) | 12677.3 (40,861,175) | 17868.1 (40,861,175) | 17392.6 (40,861,175) |
-| Q2 | 4612.5 (610,037) | 4529.0 (610,037) | 4098.8 (610,037) | 4425.2 (610,037) | 4615.3 (610,037) | 4752.6 (610,037) |
-| Q3 | 3821.3 (163,763) | 3752.3 (163,763) | 3501.3 (163,763) | 3720.0 (163,763) | 3573.1 (163,763) | 3567.2 (163,763) |
-| Q4 | 2456.4 (727,535) | 2319.8 (727,535) | 1610.2 (483,220) | 1840.6 (483,220) | 1816.4 (483,220) | 2369.3 (727,535) |
-| Q5 | 1968.1 (1,007,886) | 1946.0 (1,007,886) | 1798.4 (1,007,886) | 2052.7 (1,007,886) | 1936.6 (1,007,886) | 1979.4 (1,007,886) |
+| A1 | 46.0 (39,068) | 42.2 (39,068) | 42.5 (39,068) | 4.4 (1,658) | 4.4 (1,658) | 4.4 (1,658) |
+| A2 | 2.3 (744) | 2.3 (744) | 1.8 (109) | 1.6 (109) | 2.3 (88) | 1.5 (109) |
+| A3 | 13.7 (13,952) | 13.8 (13,952) | 13.5 (13,952) | 13.6 (13,952) | 13.5 (13,921) | 13.6 (13,952) |
+| A4 | 19.9 (19,717) | 5.8 (3,189) | 5.9 (3,189) | 5.8 (3,189) | 6.0 (3,184) | 5.7 (3,189) |
+| A5 | 0.7 (1) | 0.6 (1) | 0.9 (1) | 1.3 (1) | 0.6 (1) | 0.6 (1) |
+| Q1 | 813.9 (52,757) | 1041.7 (52,757) | 796.5 (52,757) | 1031.8 (52,757) | 1109.2 (52,757) | 788.0 (52,757) |
+| Q2 | 1973.2 (610,430) | 2054.0 (610,430) | 1963.5 (610,430) | 2007.3 (610,430) | 2030.2 (610,430) | 2002.4 (610,430) |
+| Q3 | 1995.6 (163,882) | 1994.3 (163,882) | 2025.7 (163,882) | 2028.1 (163,882) | 2025.6 (163,882) | 1997.6 (163,882) |
+| Q4 | 786.9 (483,369) | 792.4 (483,369) | 798.0 (483,369) | 1338.6 (727,792) | 1295.0 (727,792) | 1279.4 (727,792) |
+| Q5 | 889.9 (1,007,740) | 878.6 (1,007,740) | 870.4 (1,007,740) | 891.7 (1,007,740) | 870.9 (1,007,740) | 874.3 (1,007,740) |
 
 ### Foreign key indexes
 
@@ -131,9 +131,9 @@ Median time of inserting the rows below in one statement (rolled back), 20,000 o
 
 | Table | Rows | Without (ms) | With (ms) | Change |
 | --- | ---: | ---: | ---: | ---: |
-| SIPARIS | 20,000 | 275 | 661 | +141 % |
-| ODEME_ISLEMI | 20,000 | 1433 | 1299 | -9 % |
-| PAKET_ILANI | 20,000 | 498 | 650 | +31 % |
+| SIPARIS | 20,000 | 138 | 227 | +65 % |
+| ODEME_ISLEMI | 20,000 | 490 | 502 | +2 % |
+| PAKET_ILANI | 20,000 | 211 | 271 | +29 % |
 
 ### EXPLAIN ANALYZE, shortened
 
@@ -144,26 +144,26 @@ Cost estimates are removed and long lines cut; the actual time and row counts st
 Before:
 
 ```text
--> Limit: 20 row(s)  (actual time=103..103 rows=20 loops=1)
-    -> Sort: p.teslim_baslangic, p.ilan_id, limit input to 20 row(s) per chunk  (actual time=103..103 rows=20 loops=1)
-        -> Stream results  (actual time=1.28..103 rows=142 loops=1)
-            -> Nested loop inner join  (actual time=1.27..103 rows=142 loops=1)
+-> Limit: 20 row(s)  (actual time=51.2..51.2 rows=20 loops=1)
+    -> Sort: p.teslim_baslangic, p.ilan_id, limit input to 20 row(s) per chunk  (actual time=51.2..51.2 rows=20 loops=1)
+        -> Stream results  (actual time=3.42..51.2 rows=137 loops=1)
+            -> Nested loop inner join  (actual time=3.41..51 rows=137 loops=1)
                 -> Filter: ((i.onay_durumu = 'ONAYLANDI') and (0 <> i.aktif_mi) and (i.sehir = 'İstanbul') and (i.isletme_turu = 'FIRIN'))  (actual...
-                    -> Table scan on i  (actual time=0.028..0.752 rows=1500 loops=1)
-                -> Filter: ((p.durum = 'AKTIF') and (p.kalan_adet > 0) and (p.teslim_baslangic > TIMESTAMP'2026-11-25 23:29:00') and (p.satis_fiyat...
-                    -> Index lookup on p using fk_paket_ilani_isletme_id (isletme_id=i.isletme_id)  (actual time=0.0391..0.613 rows=240 loops=157)
+                    -> Table scan on i  (actual time=0.0216..0.368 rows=1500 loops=1)
+                -> Filter: ((p.durum = 'AKTIF') and (p.kalan_adet > 0) and (p.teslim_baslangic > TIMESTAMP'2026-11-28 23:28:00') and (p.satis_fiyat...
+                    -> Index lookup on p using fk_paket_ilani_isletme_id (isletme_id=i.isletme_id)  (actual time=0.0206..0.291 rows=239 loops=157)
 ```
 
 After:
 
 ```text
--> Limit: 20 row(s)  (actual time=6.88..6.88 rows=20 loops=1)
-    -> Sort: p.teslim_baslangic, p.ilan_id, limit input to 20 row(s) per chunk  (actual time=6.88..6.88 rows=20 loops=1)
-        -> Stream results  (actual time=0.133..6.83 rows=142 loops=1)
-            -> Nested loop inner join  (actual time=0.129..6.71 rows=142 loops=1)
+-> Limit: 20 row(s)  (actual time=3.37..3.37 rows=20 loops=1)
+    -> Sort: p.teslim_baslangic, p.ilan_id, limit input to 20 row(s) per chunk  (actual time=3.37..3.37 rows=20 loops=1)
+        -> Stream results  (actual time=0.0935..3.34 rows=137 loops=1)
+            -> Nested loop inner join  (actual time=0.0906..3.26 rows=137 loops=1)
                 -> Filter: ((i.onay_durumu = 'ONAYLANDI') and (0 <> i.aktif_mi) and (i.sehir = 'İstanbul') and (i.isletme_turu = 'FIRIN'))  (actual...
-                    -> Table scan on i  (actual time=0.0219..0.564 rows=1500 loops=1)
-                -> Filter: ((p.kalan_adet > 0) and (p.satis_fiyati <= 100.00))  (actual time=0.0363..0.0366 rows=0.904 loops=157)
+                    -> Table scan on i  (actual time=0.015..0.297 rows=1500 loops=1)
+                -> Filter: ((p.kalan_adet > 0) and (p.satis_fiyati <= 100.00))  (actual time=0.0175..0.0177 rows=0.873 loops=157)
                     -> Index lookup on p using idx_paket_ilani_isletme_durum_baslangic (isletme_id=i.isletme_id, durum='AKTIF'), with index conditi...
 ```
 
@@ -172,19 +172,19 @@ After:
 Before:
 
 ```text
--> Limit: 20 row(s)  (actual time=1.51..1.64 rows=20 loops=1)
-    -> Nested loop left join  (actual time=1.51..1.63 rows=20 loops=1)
-        -> Nested loop left join  (actual time=1.5..1.59 rows=20 loops=1)
-            -> Nested loop inner join  (actual time=1.5..1.54 rows=20 loops=1)
-                -> Sort: s.olusturulma_zamani DESC, s.siparis_id DESC  (actual time=1.49..1.49 rows=20 loops=1)
-                    -> Filter: (s.isletme_id is not null)  (actual time=0.133..1.38 rows=667 loops=1)
-                        -> Index lookup on s using fk_siparis_musteri_id (musteri_id=19750)  (actual time=0.133..1.33 rows=667 loops=1)
-                -> Single-row index lookup on i using PRIMARY (isletme_id=s.isletme_id)  (actual time=0.00203..0.00207 rows=1 loops=20)
-            -> Single-row index lookup on t using PRIMARY (siparis_id=s.siparis_id)  (actual time=0.00256..0.0026 rows=1 loops=20)
-        -> Single-row index lookup on d using PRIMARY (siparis_id=s.siparis_id)  (actual time=0.00187..0.00188 rows=0.3 loops=20)
+-> Limit: 20 row(s)  (actual time=0.754..0.831 rows=20 loops=1)
+    -> Nested loop left join  (actual time=0.753..0.83 rows=20 loops=1)
+        -> Nested loop left join  (actual time=0.75..0.806 rows=20 loops=1)
+            -> Nested loop inner join  (actual time=0.746..0.773 rows=20 loops=1)
+                -> Sort: s.olusturulma_zamani DESC, s.siparis_id DESC  (actual time=0.74..0.741 rows=20 loops=1)
+                    -> Filter: (s.isletme_id is not null)  (actual time=0.0684..0.685 rows=635 loops=1)
+                        -> Index lookup on s using fk_siparis_musteri_id (musteri_id=19750)  (actual time=0.068..0.659 rows=635 loops=1)
+                -> Single-row index lookup on i using PRIMARY (isletme_id=s.isletme_id)  (actual time=0.00141..0.00143 rows=1 loops=20)
+            -> Single-row index lookup on t using PRIMARY (siparis_id=s.siparis_id)  (actual time=0.00154..0.00156 rows=1 loops=20)
+        -> Single-row index lookup on d using PRIMARY (siparis_id=s.siparis_id)  (actual time=0.00106..0.00106 rows=0.15 loops=20)
 -> Select #2 (subquery in projection; dependent)
-    -> Aggregate: sum((k.adet * k.birim_fiyat))  (actual time=0.0032..0.00325 rows=1 loops=20)
-        -> Index lookup on k using PRIMARY (siparis_id=s.siparis_id)  (actual time=0.00215..0.00252 rows=1.2 loops=20)
+    -> Aggregate: sum((k.adet * k.birim_fiyat))  (actual time=0.00223..0.00225 rows=1 loops=20)
+        -> Index lookup on k using PRIMARY (siparis_id=s.siparis_id)  (actual time=0.00162..0.00181 rows=1.05 loops=20)
 -> Select #3 (subquery in projection; dependent)
     ...
 ```
@@ -192,20 +192,20 @@ Before:
 After:
 
 ```text
--> Limit: 20 row(s)  (actual time=0.168..0.294 rows=20 loops=1)
-    -> Nested loop left join  (actual time=0.166..0.291 rows=20 loops=1)
-        -> Nested loop left join  (actual time=0.163..0.251 rows=20 loops=1)
-            -> Nested loop inner join  (actual time=0.157..0.198 rows=20 loops=1)
-                -> Filter: (s.isletme_id is not null)  (actual time=0.151..0.158 rows=20 loops=1)
-                    -> Index lookup on s using idx_siparis_musteri_zaman (musteri_id=19750) (reverse)  (actual time=0.15..0.155 rows=20 loops=1)
-                -> Single-row index lookup on i using PRIMARY (isletme_id=s.isletme_id)  (actual time=0.00171..0.00174 rows=1 loops=20)
-            -> Single-row index lookup on t using PRIMARY (siparis_id=s.siparis_id)  (actual time=0.0024..0.00244 rows=1 loops=20)
-        -> Single-row index lookup on d using PRIMARY (siparis_id=s.siparis_id)  (actual time=0.00179..0.00181 rows=0.3 loops=20)
+-> Limit: 20 row(s)  (actual time=0.0832..0.155 rows=20 loops=1)
+    -> Nested loop left join  (actual time=0.0825..0.153 rows=20 loops=1)
+        -> Nested loop left join  (actual time=0.08..0.132 rows=20 loops=1)
+            -> Nested loop inner join  (actual time=0.0762..0.103 rows=20 loops=1)
+                -> Filter: (s.isletme_id is not null)  (actual time=0.0715..0.0753 rows=20 loops=1)
+                    -> Index lookup on s using idx_siparis_musteri_zaman (musteri_id=19750) (reverse)  (actual time=0.0708..0.0735 rows=20 loops=1)
+                -> Single-row index lookup on i using PRIMARY (isletme_id=s.isletme_id)  (actual time=0.00122..0.00124 rows=1 loops=20)
+            -> Single-row index lookup on t using PRIMARY (siparis_id=s.siparis_id)  (actual time=0.00132..0.00134 rows=1 loops=20)
+        -> Single-row index lookup on d using PRIMARY (siparis_id=s.siparis_id)  (actual time=965e-6..968e-6 rows=0.15 loops=20)
 -> Select #2 (subquery in projection; dependent)
-    -> Aggregate: sum((k.adet * k.birim_fiyat))  (actual time=0.00328..0.00331 rows=1 loops=20)
-        -> Index lookup on k using PRIMARY (siparis_id=s.siparis_id)  (actual time=0.00224..0.00262 rows=1.2 loops=20)
+    -> Aggregate: sum((k.adet * k.birim_fiyat))  (actual time=0.00205..0.00208 rows=1 loops=20)
+        -> Index lookup on k using PRIMARY (siparis_id=s.siparis_id)  (actual time=0.00148..0.00167 rows=1.05 loops=20)
 -> Select #3 (subquery in projection; dependent)
-    -> Aggregate: sum(o.tutar)  (actual time=0.00563..0.00567 rows=1 loops=20)
+    -> Aggregate: sum(o.tutar)  (actual time=0.00345..0.00348 rows=1 loops=20)
     ...
 ```
 
@@ -214,31 +214,31 @@ After:
 Before:
 
 ```text
--> Limit: 20 row(s)  (actual time=43.2..43.2 rows=20 loops=1)
-    -> Sort: t.teslim_baslangic, s.siparis_id, limit input to 20 row(s) per chunk  (actual time=43.2..43.2 rows=20 loops=1)
-        -> Stream results  (actual time=34.3..43.1 rows=32 loops=1)
-            -> Nested loop inner join  (actual time=34.1..42.4 rows=32 loops=1)
-                -> Nested loop inner join  (actual time=0.752..25.5 rows=4620 loops=1)
-                    -> Filter: (s.musteri_id is not null)  (actual time=0.744..12 rows=4620 loops=1)
+-> Limit: 20 row(s)  (actual time=14.1..14.1 rows=20 loops=1)
+    -> Sort: t.teslim_baslangic, s.siparis_id, limit input to 20 row(s) per chunk  (actual time=14.1..14.1 rows=20 loops=1)
+        -> Stream results  (actual time=12.5..14.1 rows=31 loops=1)
+            -> Nested loop inner join  (actual time=12.4..13.9 rows=31 loops=1)
+                -> Nested loop inner join  (actual time=0.439..8.76 rows=4620 loops=1)
+                    -> Filter: (s.musteri_id is not null)  (actual time=0.435..4.69 rows=4620 loops=1)
                         -> Index lookup on s using fk_siparis_isletme_id (isletme_id=805), with index condition: (s.siparis_id is not null)  (actua...
-                    -> Single-row index lookup on k using PRIMARY (kullanici_id=s.musteri_id)  (actual time=0.00256..0.0026 rows=1 loops=4620)
-                -> Filter: ((t.teslim_baslangic >= TIMESTAMP'2026-09-13 00:00:00') and (t.teslim_baslangic < TIMESTAMP'2026-09-14 00:00:00'))  (act...
-                    -> Single-row index lookup on t using PRIMARY (siparis_id=s.siparis_id)  (actual time=0.00302..0.00306 rows=1 loops=4620)
+                    -> Single-row index lookup on k using PRIMARY (kullanici_id=s.musteri_id)  (actual time=768e-6..785e-6 rows=1 loops=4620)
+                -> Filter: ((t.teslim_baslangic >= TIMESTAMP'2026-10-26 00:00:00') and (t.teslim_baslangic < TIMESTAMP'2026-10-27 00:00:00'))  (act...
+                    -> Single-row index lookup on t using PRIMARY (siparis_id=s.siparis_id)  (actual time=904e-6..922e-6 rows=1 loops=4620)
 ```
 
 After:
 
 ```text
--> Limit: 20 row(s)  (actual time=27.1..27.1 rows=20 loops=1)
-    -> Sort: t.teslim_baslangic, s.siparis_id, limit input to 20 row(s) per chunk  (actual time=27.1..27.1 rows=20 loops=1)
-        -> Stream results  (actual time=20.6..27.1 rows=32 loops=1)
-            -> Nested loop inner join  (actual time=20.5..26.8 rows=32 loops=1)
-                -> Nested loop inner join  (actual time=0.8..17.2 rows=4620 loops=1)
-                    -> Filter: (s.musteri_id is not null)  (actual time=0.793..8.94 rows=4620 loops=1)
+-> Limit: 20 row(s)  (actual time=14..14 rows=20 loops=1)
+    -> Sort: t.teslim_baslangic, s.siparis_id, limit input to 20 row(s) per chunk  (actual time=14..14 rows=20 loops=1)
+        -> Stream results  (actual time=12.3..14 rows=31 loops=1)
+            -> Nested loop inner join  (actual time=12.2..13.8 rows=31 loops=1)
+                -> Nested loop inner join  (actual time=0.392..8.69 rows=4620 loops=1)
+                    -> Filter: (s.musteri_id is not null)  (actual time=0.388..4.63 rows=4620 loops=1)
                         -> Index lookup on s using fk_siparis_isletme_id (isletme_id=805), with index condition: (s.siparis_id is not null)  (actua...
-                    -> Single-row index lookup on k using PRIMARY (kullanici_id=s.musteri_id)  (actual time=0.00156..0.0016 rows=1 loops=4620)
-                -> Filter: ((t.teslim_baslangic >= TIMESTAMP'2026-09-13 00:00:00') and (t.teslim_baslangic < TIMESTAMP'2026-09-14 00:00:00'))  (act...
-                    -> Single-row index lookup on t using PRIMARY (siparis_id=s.siparis_id)  (actual time=0.00166..0.0017 rows=1 loops=4620)
+                    -> Single-row index lookup on k using PRIMARY (kullanici_id=s.musteri_id)  (actual time=766e-6..783e-6 rows=1 loops=4620)
+                -> Filter: ((t.teslim_baslangic >= TIMESTAMP'2026-10-26 00:00:00') and (t.teslim_baslangic < TIMESTAMP'2026-10-27 00:00:00'))  (act...
+                    -> Single-row index lookup on t using PRIMARY (siparis_id=s.siparis_id)  (actual time=887e-6..906e-6 rows=1 loops=4620)
 ```
 
 #### A4: Business report: one month of the business with the most orders (four statements)
@@ -246,39 +246,39 @@ After:
 Before:
 
 ```text
--> Aggregate: sum((s.durum = 'TESLIM_ALINMADI')), sum((s.durum = 'IPTAL_EDILDI')), sum((s.durum = 'TESLIM_EDILDI')), count(0)  (actual time=7.18..7...
+-> Aggregate: sum((s.durum = 'TESLIM_ALINMADI')), sum((s.durum = 'IPTAL_EDILDI')), sum((s.durum = 'TESLIM_EDILDI')), count(0)  (actual time=4.01..4...
     -> Filter: ((s.olusturulma_zamani >= TIMESTAMP'2026-10-01 00:00:00') and (s.olusturulma_zamani < TIMESTAMP'2026-11-01 00:00:00'))  (actual time...
-        -> Index lookup on s using fk_siparis_isletme_id (isletme_id=805)  (actual time=0.688..6.75 rows=4620 loops=1)
+        -> Index lookup on s using fk_siparis_isletme_id (isletme_id=805)  (actual time=0.353..3.78 rows=4620 loops=1)
 
 
--> Aggregate: sum(k.adet)  (actual time=9.21..9.21 rows=1 loops=1)
-    -> Nested loop inner join  (actual time=7.21..9.15 rows=557 loops=1)
+-> Aggregate: sum(k.adet)  (actual time=4.89..4.89 rows=1 loops=1)
+    -> Nested loop inner join  (actual time=3.45..4.86 rows=544 loops=1)
         -> Filter: ((s.durum <> 'IPTAL_EDILDI') and (s.olusturulma_zamani >= TIMESTAMP'2026-10-01 00:00:00') and (s.olusturulma_zamani < TIMESTAMP'...
-            -> Index lookup on s using fk_siparis_isletme_id (isletme_id=805)  (actual time=0.937..7.64 rows=4620 loops=1)
-        -> Index lookup on k using PRIMARY (siparis_id=s.siparis_id)  (actual time=0.00173..0.00204 rows=1.2 loops=464)
+            -> Index lookup on s using fk_siparis_isletme_id (isletme_id=805)  (actual time=0.35..4.08 rows=4620 loops=1)
+        -> Index lookup on k using PRIMARY (siparis_id=s.siparis_id)  (actual time=854e-6..0.00103 rows=1.21 loops=448)
 
 
 -> Aggregate: sum((case when (o.islem_turu = 'IADE') then o.tutar end)), sum((case when (o.islem_turu = 'TAHSILAT') then o.tutar end))  (actual tim...
-    -> Nested loop inner join  (actual time=6.37..8.98 rows=524 loops=1)
+    -> Nested loop inner join  (actual time=3.08..4.98 rows=528 loops=1)
     ...
 ```
 
 After:
 
 ```text
--> Aggregate: sum((s.durum = 'TESLIM_ALINMADI')), sum((s.durum = 'IPTAL_EDILDI')), sum((s.durum = 'TESLIM_EDILDI')), count(0)  (actual time=0.993.....
+-> Aggregate: sum((s.durum = 'TESLIM_ALINMADI')), sum((s.durum = 'IPTAL_EDILDI')), sum((s.durum = 'TESLIM_EDILDI')), count(0)  (actual time=0.488.....
     -> Index range scan on s using idx_siparis_isletme_zaman over (isletme_id = 805 AND '2026-10-01 00:00:00' <= olusturulma_zamani < '2026-11-01 0...
 
 
--> Aggregate: sum(k.adet)  (actual time=2.06..2.06 rows=1 loops=1)
-    -> Nested loop inner join  (actual time=0.103..2.01 rows=557 loops=1)
-        -> Filter: (s.durum <> 'IPTAL_EDILDI')  (actual time=0.0935..1.01 rows=464 loops=1)
+-> Aggregate: sum(k.adet)  (actual time=1.03..1.03 rows=1 loops=1)
+    -> Nested loop inner join  (actual time=0.0527..1.01 rows=544 loops=1)
+        -> Filter: (s.durum <> 'IPTAL_EDILDI')  (actual time=0.0479..0.512 rows=448 loops=1)
             -> Index range scan on s using idx_siparis_isletme_zaman over (isletme_id = 805 AND '2026-10-01 00:00:00' <= olusturulma_zamani < '2026...
-        -> Index lookup on k using PRIMARY (siparis_id=s.siparis_id)  (actual time=0.00154..0.00188 rows=1.2 loops=464)
+        -> Index lookup on k using PRIMARY (siparis_id=s.siparis_id)  (actual time=812e-6..984e-6 rows=1.21 loops=448)
 
 
 -> Aggregate: sum((case when (o.islem_turu = 'IADE') then o.tutar end)), sum((case when (o.islem_turu = 'TAHSILAT') then o.tutar end))  (actual tim...
-    -> Nested loop inner join  (actual time=0.0382..2.21 rows=524 loops=1)
+    -> Nested loop inner join  (actual time=0.0198..1.15 rows=528 loops=1)
         -> Filter: ((s.isletme_id = 805) and (s.olusturulma_zamani >= TIMESTAMP'2026-10-01 00:00:00') and (s.olusturulma_zamani < TIMESTAMP'2026-11...
     ...
 ```
@@ -288,13 +288,13 @@ After:
 Before:
 
 ```text
--> Rows fetched before execution  (actual time=212e-6..283e-6 rows=1 loops=1)
+-> Rows fetched before execution  (actual time=142e-6..179e-6 rows=1 loops=1)
 ```
 
 After:
 
 ```text
--> Rows fetched before execution  (actual time=464e-6..537e-6 rows=1 loops=1)
+-> Rows fetched before execution  (actual time=268e-6..307e-6 rows=1 loops=1)
 ```
 
 #### Q1: Businesses whose monthly net collection exceeds the monthly average
@@ -302,33 +302,41 @@ After:
 Before:
 
 ```text
--> Sort: ay, net_tahsilat DESC, i.isletme_adi  (actual time=31367..31367 rows=4523 loops=1)
-    -> Filter: (net_tahsilat > `(select #4)`)  (actual time=31346..31352 rows=4523 loops=1)
-        -> Table scan on <temporary>  (actual time=31346..31349 rows=16046 loops=1)
-            -> Aggregate using temporary table  (actual time=31346..31346 rows=16046 loops=1)
-                -> Nested loop inner join  (actual time=0.102..2735 rows=270828 loops=1)
-                    -> Nested loop inner join  (actual time=0.0799..1069 rows=250000 loops=1)
-                        -> Nested loop inner join  (actual time=0.0689..114 rows=250000 loops=1)
-                            -> Table scan on i  (actual time=0.041..3.14 rows=1500 loops=1)
-                            -> Covering index lookup on s using fk_siparis_isletme_id (isletme_id=i.isletme_id)  (actual time=0.0148..0.0601 rows=1...
-                        -> Single-row index lookup on t using PRIMARY (siparis_id=s.siparis_id)  (actual time=0.00353..0.00358 rows=1 loops=250000)
-                    -> Index lookup on o using fk_odeme_islemi_siparis_id (siparis_id=s.siparis_id)  (actual time=0.00573..0.0063 rows=1.08 loops=2...
+-> Sort: ia.ay, ia.net_tahsilat DESC, i.isletme_adi  (actual time=896..897 rows=4508 loops=1)
+    -> Stream results  (actual time=855..889 rows=4508 loops=1)
+        -> Nested loop inner join  (actual time=855..887 rows=4508 loops=1)
+            -> Nested loop inner join  (actual time=850..865 rows=16083 loops=1)
+                -> Filter: (ia.ay is not null)  (actual time=850..852 rows=16083 loops=1)
+                    -> Table scan on ia  (actual time=850..851 rows=16083 loops=1)
+                        -> Materialize CTE isletme_ay if needed  (actual time=850..850 rows=16083 loops=1)
+                            -> Filter: (`sum(((o.islem_turu = 'TAHSILAT') and (o.durum = 'BASARILI')))` > 0)  (actual time=846..849 rows=16083 loop...
+                                -> Table scan on <temporary>  (actual time=846..848 rows=16083 loops=1)
+                                    -> Aggregate using temporary table  (actual time=846..846 rows=16083 loops=1)
+                                        -> Nested loop inner join  (actual time=0.206..696 rows=270706 loops=1)
+                                            -> Nested loop inner join  (actual time=0.195..260 rows=250000 loops=1)
+                                                -> Table scan on t  (actual time=0.16..29.2 rows=250000 loops=1)
+                                                -> Single-row index lookup on s using PRIMARY (siparis_id=t.siparis_id)  (actual time=802e-6..823e-...
+    ...
 ```
 
 After:
 
 ```text
--> Sort: ay, net_tahsilat DESC, i.isletme_adi  (actual time=28375..28375 rows=4523 loops=1)
-    -> Filter: (net_tahsilat > `(select #4)`)  (actual time=28360..28365 rows=4523 loops=1)
-        -> Table scan on <temporary>  (actual time=28360..28363 rows=16046 loops=1)
-            -> Aggregate using temporary table  (actual time=28360..28360 rows=16046 loops=1)
-                -> Nested loop inner join  (actual time=0.111..2494 rows=270828 loops=1)
-                    -> Nested loop inner join  (actual time=0.0867..947 rows=250000 loops=1)
-                        -> Nested loop inner join  (actual time=0.0752..104 rows=250000 loops=1)
-                            -> Table scan on i  (actual time=0.0444..2.54 rows=1500 loops=1)
-                            -> Covering index lookup on s using fk_siparis_isletme_id (isletme_id=i.isletme_id)  (actual time=0.0116..0.0537 rows=1...
-                        -> Single-row index lookup on t using PRIMARY (siparis_id=s.siparis_id)  (actual time=0.00308..0.00313 rows=1 loops=250000)
-                    -> Index lookup on o using fk_odeme_islemi_siparis_id (siparis_id=s.siparis_id)  (actual time=0.0053..0.00584 rows=1.08 loops=2...
+-> Sort: ia.ay, ia.net_tahsilat DESC, i.isletme_adi  (actual time=875..875 rows=4508 loops=1)
+    -> Stream results  (actual time=841..867 rows=4508 loops=1)
+        -> Nested loop inner join  (actual time=841..866 rows=4508 loops=1)
+            -> Nested loop inner join  (actual time=837..851 rows=16083 loops=1)
+                -> Filter: (ia.ay is not null)  (actual time=837..839 rows=16083 loops=1)
+                    -> Table scan on ia  (actual time=837..838 rows=16083 loops=1)
+                        -> Materialize CTE isletme_ay if needed  (actual time=837..837 rows=16083 loops=1)
+                            -> Filter: (`sum(((o.islem_turu = 'TAHSILAT') and (o.durum = 'BASARILI')))` > 0)  (actual time=833..836 rows=16083 loop...
+                                -> Table scan on <temporary>  (actual time=833..835 rows=16083 loops=1)
+                                    -> Aggregate using temporary table  (actual time=833..833 rows=16083 loops=1)
+                                        -> Nested loop inner join  (actual time=0.176..678 rows=270706 loops=1)
+                                            -> Nested loop inner join  (actual time=0.167..260 rows=250000 loops=1)
+                                                -> Table scan on t  (actual time=0.158..28.2 rows=250000 loops=1)
+                                                -> Single-row index lookup on s using PRIMARY (siparis_id=t.siparis_id)  (actual time=805e-6..826e-...
+    ...
 ```
 
 #### Q2: Businesses that sell more than the average of their district
@@ -336,33 +344,33 @@ After:
 Before:
 
 ```text
--> Sort: i.sehir, i.ilce, satilan_adet DESC  (actual time=5323..5323 rows=457 loops=1)
-    -> Filter: (`sum(k.adet)` > `(select #4)`)  (actual time=5320..5320 rows=457 loops=1)
-        -> Table scan on <temporary>  (actual time=5320..5320 rows=1376 loops=1)
-            -> Aggregate using temporary table  (actual time=5320..5320 rows=1376 loops=1)
-                -> Nested loop inner join  (actual time=0.291..1353 rows=251610 loops=1)
-                    -> Nested loop inner join  (actual time=0.275..670 rows=230106 loops=1)
-                        -> Filter: (i.onay_durumu = 'ONAYLANDI')  (actual time=0.116..2.97 rows=1418 loops=1)
-                            -> Table scan on i  (actual time=0.109..2.25 rows=1500 loops=1)
-                        -> Filter: (s.durum <> 'IPTAL_EDILDI')  (actual time=0.0803..0.457 rows=162 loops=1418)
-                            -> Index lookup on s using fk_siparis_isletme_id (isletme_id=i.isletme_id)  (actual time=0.0799..0.432 rows=176 loops=1...
-                    -> Index lookup on k using PRIMARY (siparis_id=s.siparis_id)  (actual time=0.0023..0.00269 rows=1.09 loops=230106)
+-> Sort: i.sehir, i.ilce, satilan_adet DESC  (actual time=2221..2221 rows=452 loops=1)
+    -> Filter: (`sum(k.adet)` > `(select #4)`)  (actual time=2219..2220 rows=452 loops=1)
+        -> Table scan on <temporary>  (actual time=2219..2220 rows=1376 loops=1)
+            -> Aggregate using temporary table  (actual time=2219..2219 rows=1376 loops=1)
+                -> Nested loop inner join  (actual time=0.0687..591 rows=252008 loops=1)
+                    -> Nested loop inner join  (actual time=0.0639..283 rows=230282 loops=1)
+                        -> Filter: (i.onay_durumu = 'ONAYLANDI')  (actual time=0.0168..1.08 rows=1418 loops=1)
+                            -> Table scan on i  (actual time=0.0154..0.8 rows=1500 loops=1)
+                        -> Filter: (s.durum <> 'IPTAL_EDILDI')  (actual time=0.0324..0.193 rows=162 loops=1418)
+                            -> Index lookup on s using fk_siparis_isletme_id (isletme_id=i.isletme_id)  (actual time=0.0322..0.181 rows=176 loops=1...
+                    -> Index lookup on k using PRIMARY (siparis_id=s.siparis_id)  (actual time=0.00101..0.00121 rows=1.09 loops=230282)
 ```
 
 After:
 
 ```text
--> Sort: i.sehir, i.ilce, satilan_adet DESC  (actual time=5252..5252 rows=457 loops=1)
-    -> Filter: (`sum(k.adet)` > `(select #4)`)  (actual time=5249..5250 rows=457 loops=1)
-        -> Table scan on <temporary>  (actual time=5249..5250 rows=1376 loops=1)
-            -> Aggregate using temporary table  (actual time=5249..5249 rows=1376 loops=1)
-                -> Nested loop inner join  (actual time=0.145..1381 rows=251610 loops=1)
-                    -> Nested loop inner join  (actual time=0.135..683 rows=230106 loops=1)
-                        -> Filter: (i.onay_durumu = 'ONAYLANDI')  (actual time=0.0378..2.73 rows=1418 loops=1)
-                            -> Table scan on i  (actual time=0.0346..2.17 rows=1500 loops=1)
-                        -> Filter: (s.durum <> 'IPTAL_EDILDI')  (actual time=0.0844..0.465 rows=162 loops=1418)
-                            -> Index lookup on s using fk_siparis_isletme_id (isletme_id=i.isletme_id)  (actual time=0.084..0.439 rows=176 loops=1418)
-                    -> Index lookup on k using PRIMARY (siparis_id=s.siparis_id)  (actual time=0.00234..0.00275 rows=1.09 loops=230106)
+-> Sort: i.sehir, i.ilce, satilan_adet DESC  (actual time=2230..2230 rows=452 loops=1)
+    -> Filter: (`sum(k.adet)` > `(select #4)`)  (actual time=2228..2228 rows=452 loops=1)
+        -> Table scan on <temporary>  (actual time=2228..2228 rows=1376 loops=1)
+            -> Aggregate using temporary table  (actual time=2228..2228 rows=1376 loops=1)
+                -> Nested loop inner join  (actual time=0.0678..593 rows=252008 loops=1)
+                    -> Nested loop inner join  (actual time=0.0632..283 rows=230282 loops=1)
+                        -> Filter: (i.onay_durumu = 'ONAYLANDI')  (actual time=0.0178..1.11 rows=1418 loops=1)
+                            -> Table scan on i  (actual time=0.0161..0.862 rows=1500 loops=1)
+                        -> Filter: (s.durum <> 'IPTAL_EDILDI')  (actual time=0.033..0.192 rows=162 loops=1418)
+                            -> Index lookup on s using fk_siparis_isletme_id (isletme_id=i.isletme_id)  (actual time=0.0328..0.181 rows=176 loops=1...
+                    -> Index lookup on k using PRIMARY (siparis_id=s.siparis_id)  (actual time=0.00102..0.00121 rows=1.09 loops=230282)
 ```
 
 #### Q3: The three best-selling listings of every city
@@ -370,40 +378,40 @@ After:
 Before:
 
 ```text
--> Sort: r.sehir, r.sira, r.baslik  (actual time=3825..3825 rows=195 loops=1)
-    -> Filter: (r.sira <= 3)  (actual time=3772..3824 rows=195 loops=1)
-        -> Table scan on r  (actual time=3772..3816 rows=163568 loops=1)
-            -> Materialize  (actual time=3772..3772 rows=163568 loops=1)
-                -> Window aggregate: dense_rank() OVER (PARTITION BY i.sehir ORDER BY satilan_adet desc )   (actual time=3574..3667 rows=163568 loo...
-                    -> Sort: i.sehir, satilan_adet DESC  (actual time=3574..3590 rows=163568 loops=1)
-                        -> Table scan on <temporary>  (actual time=3035..3080 rows=163568 loops=1)
-                            -> Aggregate using temporary table  (actual time=3035..3035 rows=163567 loops=1)
-                                -> Nested loop inner join  (actual time=0.571..1362 rows=251610 loops=1)
-                                    -> Nested loop inner join  (actual time=0.559..895 rows=273474 loops=1)
-                                        -> Nested loop inner join  (actual time=0.553..540 rows=273474 loops=1)
-                                            -> Table scan on k  (actual time=0.536..64 rows=273474 loops=1)
-                                            -> Single-row index lookup on p using PRIMARY (ilan_id=k.ilan_id)  (actual time=0.00152..0.00155 rows=1...
-                                        -> Single-row index lookup on i using PRIMARY (isletme_id=p.isletme_id)  (actual time=0.00107..0.0011 rows=...
+-> Sort: r.sehir, r.sira, r.baslik  (actual time=2253..2253 rows=160 loops=1)
+    -> Filter: (r.sira <= 3)  (actual time=2223..2252 rows=160 loops=1)
+        -> Table scan on r  (actual time=2223..2247 rows=163722 loops=1)
+            -> Materialize  (actual time=2223..2223 rows=163722 loops=1)
+                -> Window aggregate: dense_rank() OVER (PARTITION BY i.sehir ORDER BY satilan_adet desc )   (actual time=2106..2159 rows=163722 loo...
+                    -> Sort: i.sehir, satilan_adet DESC  (actual time=2106..2115 rows=163722 loops=1)
+                        -> Table scan on <temporary>  (actual time=1702..1729 rows=163722 loops=1)
+                            -> Aggregate using temporary table  (actual time=1702..1702 rows=163721 loops=1)
+                                -> Nested loop inner join  (actual time=0.318..770 rows=252008 loops=1)
+                                    -> Nested loop inner join  (actual time=0.311..509 rows=273572 loops=1)
+                                        -> Nested loop inner join  (actual time=0.307..311 rows=273572 loops=1)
+                                            -> Table scan on k  (actual time=0.297..35.4 rows=273572 loops=1)
+                                            -> Single-row index lookup on p using PRIMARY (ilan_id=k.ilan_id)  (actual time=883e-6..903e-6 rows=1 l...
+                                        -> Single-row index lookup on i using PRIMARY (isletme_id=p.isletme_id)  (actual time=607e-6..625e-6 rows=1...
     ...
 ```
 
 After:
 
 ```text
--> Sort: r.sehir, r.sira, r.baslik  (actual time=4365..4365 rows=195 loops=1)
-    -> Filter: (r.sira <= 3)  (actual time=4255..4364 rows=195 loops=1)
-        -> Table scan on r  (actual time=4255..4356 rows=163568 loops=1)
-            -> Materialize  (actual time=4255..4255 rows=163568 loops=1)
-                -> Window aggregate: dense_rank() OVER (PARTITION BY i.sehir ORDER BY satilan_adet desc )   (actual time=4015..4110 rows=163568 loo...
-                    -> Sort: i.sehir, satilan_adet DESC  (actual time=4015..4030 rows=163568 loops=1)
-                        -> Table scan on <temporary>  (actual time=3504..3547 rows=163568 loops=1)
-                            -> Aggregate using temporary table  (actual time=3504..3504 rows=163567 loops=1)
-                                -> Nested loop inner join  (actual time=0.506..1434 rows=251610 loops=1)
-                                    -> Nested loop inner join  (actual time=0.495..942 rows=273474 loops=1)
-                                        -> Nested loop inner join  (actual time=0.489..570 rows=273474 loops=1)
-                                            -> Table scan on k  (actual time=0.473..66.7 rows=273474 loops=1)
-                                            -> Single-row index lookup on p using PRIMARY (ilan_id=k.ilan_id)  (actual time=0.00161..0.00164 rows=1...
-                                        -> Single-row index lookup on i using PRIMARY (isletme_id=p.isletme_id)  (actual time=0.00113..0.00117 rows...
+-> Sort: r.sehir, r.sira, r.baslik  (actual time=2253..2253 rows=160 loops=1)
+    -> Filter: (r.sira <= 3)  (actual time=2224..2252 rows=160 loops=1)
+        -> Table scan on r  (actual time=2224..2248 rows=163722 loops=1)
+            -> Materialize  (actual time=2224..2224 rows=163722 loops=1)
+                -> Window aggregate: dense_rank() OVER (PARTITION BY i.sehir ORDER BY satilan_adet desc )   (actual time=2105..2156 rows=163722 loo...
+                    -> Sort: i.sehir, satilan_adet DESC  (actual time=2105..2113 rows=163722 loops=1)
+                        -> Table scan on <temporary>  (actual time=1715..1744 rows=163722 loops=1)
+                            -> Aggregate using temporary table  (actual time=1715..1715 rows=163721 loops=1)
+                                -> Nested loop inner join  (actual time=0.302..765 rows=252008 loops=1)
+                                    -> Nested loop inner join  (actual time=0.296..505 rows=273572 loops=1)
+                                        -> Nested loop inner join  (actual time=0.292..307 rows=273572 loops=1)
+                                            -> Table scan on k  (actual time=0.282..35.2 rows=273572 loops=1)
+                                            -> Single-row index lookup on p using PRIMARY (ilan_id=k.ilan_id)  (actual time=872e-6..889e-6 rows=1 l...
+                                        -> Single-row index lookup on i using PRIMARY (isletme_id=p.isletme_id)  (actual time=605e-6..623e-6 rows=1...
     ...
 ```
 
@@ -412,39 +420,39 @@ After:
 Before:
 
 ```text
--> Sort: tekrar_eden_musteri_sayisi DESC, siparis_sayisi DESC, i.isletme_adi  (actual time=2825..2825 rows=1363 loops=1)
-    -> Filter: (`count(distinct KULLANICI.kullanici_id)` >= 3)  (actual time=2669..2822 rows=1363 loops=1)
-        -> Stream results  (actual time=2669..2822 rows=1376 loops=1)
-            -> Group aggregate: count(distinct KULLANICI.kullanici_id), count(distinct KULLANICI.kullanici_id), count(0)  (actual time=2669..2821 r...
-                -> Sort: i.isletme_id, i.isletme_adi  (actual time=2668..2686 rows=228857 loops=1)
-                    -> Stream results  (actual time=557..1807 rows=228857 loops=1)
-                        -> Nested loop inner join  (actual time=557..1730 rows=228857 loops=1)
-                            -> Nested loop inner join  (actual time=557..1355 rows=228857 loops=1)
-                                -> Filter: <in_optimizer>(u.kullanici_id,u.kullanici_id in (select #2))  (actual time=557..614 rows=17490 loops=1)
-                                    -> Covering index scan on u using uq_kullanici_eposta  (actual time=0.142..5.26 rows=20000 loops=1)
-                                    -> Select #2 (subquery in condition; run only once)
-                                        -> Filter: ((u.kullanici_id = `<materialized_subquery>`.musteri_id))  (actual time=0.0299..0.0299 rows=0.87...
-                                            -> Limit: 1 row(s)  (actual time=0.0297..0.0297 rows=0.874 loops=20001)
-                                                -> Index lookup on <materialized_subquery> using <auto_distinct_key> (musteri_id=u.kullanici_id)  (...
+-> Sort: tekrar_eden_musteri_sayisi DESC, siparis_sayisi DESC, i.isletme_adi  (actual time=959..959 rows=1364 loops=1)
+    -> Filter: (`count(distinct u.kullanici_id)` >= 3)  (actual time=241..956 rows=1364 loops=1)
+        -> Stream results  (actual time=241..956 rows=1376 loops=1)
+            -> Group aggregate: count(distinct u.kullanici_id), count(distinct u.kullanici_id), count(0)  (actual time=241..955 rows=1376 loops=1)
+                -> Nested loop inner join  (actual time=237..869 rows=229005 loops=1)
+                    -> Nested loop inner join  (actual time=237..656 rows=229005 loops=1)
+                        -> Sort: i.isletme_id, i.isletme_adi  (actual time=1.62..1.87 rows=1500 loops=1)
+                            -> Table scan on i  (actual time=0.0193..0.163 rows=1500 loops=1)
+                        -> Filter: (<in_optimizer>(s.musteri_id,s.musteri_id in (select #2)) and (s.durum <> 'IPTAL_EDILDI'))  (actual time=0.187.....
+                            -> Index lookup on s using fk_siparis_isletme_id (isletme_id=i.isletme_id)  (actual time=0.0299..0.166 rows=167 loops=1...
+                            -> Select #2 (subquery in condition; run only once)
+                                -> Filter: ((s.musteri_id = `<materialized_subquery>`.musteri_id))  (actual time=0.00142..0.00142 rows=0.994 loops=...
+                                    -> Limit: 1 row(s)  (actual time=0.00133..0.00133 rows=0.994 loops=249968)
+                                        -> Index lookup on <materialized_subquery> using <auto_distinct_key> (musteri_id=s.musteri_id)  (actual tim...
     ...
 ```
 
 After:
 
 ```text
--> Sort: tekrar_eden_musteri_sayisi DESC, siparis_sayisi DESC, i.isletme_adi  (actual time=2586..2586 rows=1363 loops=1)
-    -> Filter: (`count(distinct KULLANICI.kullanici_id)` >= 3)  (actual time=2428..2583 rows=1363 loops=1)
-        -> Stream results  (actual time=2428..2583 rows=1376 loops=1)
-            -> Group aggregate: count(distinct KULLANICI.kullanici_id), count(distinct KULLANICI.kullanici_id), count(0)  (actual time=2428..2582 r...
-                -> Sort: i.isletme_id, i.isletme_adi  (actual time=2427..2444 rows=228857 loops=1)
-                    -> Stream results  (actual time=521..1665 rows=228857 loops=1)
-                        -> Nested loop inner join  (actual time=521..1594 rows=228857 loops=1)
-                            -> Nested loop inner join  (actual time=521..1241 rows=228857 loops=1)
-                                -> Filter: <in_optimizer>(u.kullanici_id,u.kullanici_id in (select #2))  (actual time=521..574 rows=17490 loops=1)
-                                    -> Covering index scan on u using uq_kullanici_eposta  (actual time=0.159..5.22 rows=20000 loops=1)
+-> Sort: tekrar_eden_musteri_sayisi DESC, siparis_sayisi DESC, i.isletme_adi  (actual time=1389..1389 rows=1364 loops=1)
+    -> Filter: (`count(distinct KULLANICI.kullanici_id)` >= 3)  (actual time=1313..1387 rows=1364 loops=1)
+        -> Stream results  (actual time=1313..1387 rows=1376 loops=1)
+            -> Group aggregate: count(distinct KULLANICI.kullanici_id), count(distinct KULLANICI.kullanici_id), count(0)  (actual time=1313..1387 r...
+                -> Sort: i.isletme_id, i.isletme_adi  (actual time=1312..1320 rows=229005 loops=1)
+                    -> Stream results  (actual time=255..781 rows=229005 loops=1)
+                        -> Nested loop inner join  (actual time=255..746 rows=229005 loops=1)
+                            -> Nested loop inner join  (actual time=255..574 rows=229005 loops=1)
+                                -> Filter: <in_optimizer>(u.kullanici_id,u.kullanici_id in (select #2))  (actual time=255..276 rows=17485 loops=1)
+                                    -> Covering index scan on u using uq_kullanici_eposta  (actual time=0.0726..2.38 rows=20000 loops=1)
                                     -> Select #2 (subquery in condition; run only once)
-                                        -> Filter: ((u.kullanici_id = `<materialized_subquery>`.musteri_id))  (actual time=0.0279..0.0279 rows=0.87...
-                                            -> Limit: 1 row(s)  (actual time=0.0277..0.0277 rows=0.874 loops=20001)
+                                        -> Filter: ((u.kullanici_id = `<materialized_subquery>`.musteri_id))  (actual time=0.0135..0.0135 rows=0.87...
+                                            -> Limit: 1 row(s)  (actual time=0.0134..0.0134 rows=0.874 loops=20001)
                                                 -> Index lookup on <materialized_subquery> using <auto_distinct_key> (musteri_id=u.kullanici_id)  (...
     ...
 ```
@@ -454,18 +462,18 @@ After:
 Before:
 
 ```text
--> Sort: oran DESC, ay, i.isletme_adi  (actual time=2052..2053 rows=6386 loops=1)
+-> Sort: oran DESC, ay, i.isletme_adi  (actual time=904..904 rows=6240 loops=1)
     -> Filter: ((`sum((case when (s.durum = 'TESLIM_ALINMADI') then 1 else 0 end))` / nullif(`SUM(CASE WHEN s.durum IN ('TESLIM_EDILDI', 'TESLIM_AL...
-        -> Table scan on <temporary>  (actual time=1914..1921 rows=16046 loops=1)
-            -> Aggregate using temporary table  (actual time=1914..1914 rows=16046 loops=1)
-                -> Nested loop inner join  (actual time=0.238..1286 rows=250000 loops=1)
-                    -> Nested loop inner join  (actual time=0.223..625 rows=250000 loops=1)
-                        -> Table scan on i  (actual time=0.0608..1.39 rows=1500 loops=1)
-                        -> Index lookup on s using fk_siparis_isletme_id (isletme_id=i.isletme_id)  (actual time=0.073..0.4 rows=167 loops=1500)
-                    -> Single-row index lookup on t using PRIMARY (siparis_id=s.siparis_id)  (actual time=0.00237..0.00241 rows=1 loops=250000)
+        -> Table scan on <temporary>  (actual time=849..851 rows=16083 loops=1)
+            -> Aggregate using temporary table  (actual time=849..849 rows=16083 loops=1)
+                -> Nested loop inner join  (actual time=0.0912..568 rows=250000 loops=1)
+                    -> Nested loop inner join  (actual time=0.0848..265 rows=250000 loops=1)
+                        -> Table scan on i  (actual time=0.0201..0.615 rows=1500 loops=1)
+                        -> Index lookup on s using fk_siparis_isletme_id (isletme_id=i.isletme_id)  (actual time=0.03..0.169 rows=167 loops=1500)
+                    -> Single-row index lookup on t using PRIMARY (siparis_id=s.siparis_id)  (actual time=0.00109..0.00111 rows=1 loops=250000)
         -> Select #3 (subquery in condition; run only once)
             -> Aggregate: sum((case when (s2.durum in ('TESLIM_EDILDI','TESLIM_ALINMADI')) then 1 else 0 end)), sum((case when (s2.durum = 'TESLIM_...
-                -> Table scan on s2  (actual time=0.096..44.8 rows=250000 loops=1)
+                -> Table scan on s2  (actual time=0.0459..18.1 rows=250000 loops=1)
 -> Select #2 (subquery in projection; run only once)
     -> Aggregate: sum((case when (s2.durum in ('TESLIM_EDILDI','TESLIM_ALINMADI')) then 1 else 0 end)), sum((case when (s2.durum = 'TESLIM_ALINMADI...
     ...
@@ -474,18 +482,18 @@ Before:
 After:
 
 ```text
--> Sort: oran DESC, ay, i.isletme_adi  (actual time=2073..2074 rows=6386 loops=1)
+-> Sort: oran DESC, ay, i.isletme_adi  (actual time=896..896 rows=6240 loops=1)
     -> Filter: ((`sum((case when (s.durum = 'TESLIM_ALINMADI') then 1 else 0 end))` / nullif(`SUM(CASE WHEN s.durum IN ('TESLIM_EDILDI', 'TESLIM_AL...
-        -> Table scan on <temporary>  (actual time=1958..1963 rows=16046 loops=1)
-            -> Aggregate using temporary table  (actual time=1958..1958 rows=16046 loops=1)
-                -> Nested loop inner join  (actual time=0.255..1325 rows=250000 loops=1)
-                    -> Nested loop inner join  (actual time=0.238..651 rows=250000 loops=1)
-                        -> Table scan on i  (actual time=0.0645..1.57 rows=1500 loops=1)
-                        -> Index lookup on s using fk_siparis_isletme_id (isletme_id=i.isletme_id)  (actual time=0.0776..0.418 rows=167 loops=1500)
-                    -> Single-row index lookup on t using PRIMARY (siparis_id=s.siparis_id)  (actual time=0.00243..0.00247 rows=1 loops=250000)
+        -> Table scan on <temporary>  (actual time=839..842 rows=16083 loops=1)
+            -> Aggregate using temporary table  (actual time=839..839 rows=16083 loops=1)
+                -> Nested loop inner join  (actual time=0.0775..556 rows=250000 loops=1)
+                    -> Nested loop inner join  (actual time=0.0713..259 rows=250000 loops=1)
+                        -> Table scan on i  (actual time=0.0194..0.604 rows=1500 loops=1)
+                        -> Index lookup on s using fk_siparis_isletme_id (isletme_id=i.isletme_id)  (actual time=0.0289..0.166 rows=167 loops=1500)
+                    -> Single-row index lookup on t using PRIMARY (siparis_id=s.siparis_id)  (actual time=0.00106..0.00108 rows=1 loops=250000)
         -> Select #3 (subquery in condition; run only once)
             -> Aggregate: sum((case when (s2.durum in ('TESLIM_EDILDI','TESLIM_ALINMADI')) then 1 else 0 end)), sum((case when (s2.durum = 'TESLIM_...
-                -> Table scan on s2  (actual time=0.183..39.7 rows=250000 loops=1)
+                -> Table scan on s2  (actual time=0.0496..17.7 rows=250000 loops=1)
 -> Select #2 (subquery in projection; run only once)
     -> Aggregate: sum((case when (s2.durum in ('TESLIM_EDILDI','TESLIM_ALINMADI')) then 1 else 0 end)), sum((case when (s2.durum = 'TESLIM_ALINMADI...
     ...
