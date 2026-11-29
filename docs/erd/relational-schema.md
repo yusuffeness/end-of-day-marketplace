@@ -110,3 +110,26 @@ erDiagram
 Unless marked NULL, every column is NOT NULL. All foreign keys use ON DELETE RESTRICT ON UPDATE RESTRICT, except
 `KULLANICI_ROL.kullanici_id`, which cascades deletes. The check constraints are listed in
 [../constraint-tests.md](../constraint-tests.md).
+
+## Foreign key rules
+
+Keys are surrogate AUTO_INCREMENT values that never change, so every foreign key uses ON UPDATE RESTRICT. Users,
+businesses, listings and orders are never deleted physically: they are deactivated (aktif_mi, durum) so that orders,
+payments and reports keep their history (report 5.2). ON DELETE RESTRICT therefore protects that history, and the only
+delete the application performs is removing a role assignment.
+
+| Foreign key | References | ON DELETE | ON UPDATE | Reason |
+| --- | --- | --- | --- | --- |
+| `fk_kullanici_rol_kullanici_id` | KULLANICI | CASCADE | RESTRICT | A role assignment has no meaning without its user; it is the only dependent row that may disappear with it |
+| `fk_kullanici_rol_rol_id` | ROL | RESTRICT | RESTRICT | A role in use cannot be removed; roles are reference data |
+| `fk_isletme_yetkili_id` | KULLANICI | RESTRICT | RESTRICT | A business must keep its owner; the owner is deactivated instead |
+| `fk_paket_ilani_isletme_id` | ISLETME | RESTRICT | RESTRICT | Listings are part of the sales history of the business |
+| `fk_siparis_musteri_id` | KULLANICI | RESTRICT | RESTRICT | Orders are financial records and must keep their customer |
+| `fk_siparis_isletme_id` | ISLETME | RESTRICT | RESTRICT | Orders must keep their business for the business and platform reports |
+| `fk_siparis_kalemi_siparis_id` | SIPARIS | RESTRICT | RESTRICT | Items are deleted only together with an order, which never happens |
+| `fk_siparis_kalemi_ilan_id` | PAKET_ILANI | RESTRICT | RESTRICT | A sold listing stays referenced by its items (price at purchase) |
+| `fk_odeme_islemi_siparis_id` | SIPARIS | RESTRICT | RESTRICT | Payments are financial records and are never deleted |
+| `fk_odeme_islemi_kaynak_islem_id` | ODEME_ISLEMI | RESTRICT | RESTRICT | A charge cannot disappear while a refund points to it |
+| `fk_teslim_alma_siparis_id` | SIPARIS | RESTRICT | RESTRICT | The pickup record belongs to its order |
+| `fk_teslim_alma_dogrulayan_id` | KULLANICI | RESTRICT | RESTRICT | Who verified a pickup is part of its record |
+| `fk_degerlendirme_siparis_id` | SIPARIS | RESTRICT | RESTRICT | The review belongs to its order |

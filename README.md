@@ -176,7 +176,9 @@ accounts receive them only through their default role (init script and `V8__gran
 
 | Document | Content |
 | --- | --- |
-| [docs/erd/](docs/erd/) | ER diagram and relational schema |
+| [docs/erd/eer-diagram.md](docs/erd/eer-diagram.md) | EER diagram in Chen notation (specialization, weak entity, composite and derived attributes) |
+| [docs/erd/eer-to-relational.md](docs/erd/eer-to-relational.md) | Mapping of the EER model to the tables, step by step |
+| [docs/erd/](docs/erd/) | Crow's-foot ER diagram, relational schema and foreign key rules |
 | [docs/glossary.md](docs/glossary.md) | Turkish database names and their English code names, status values |
 | [docs/normalization.md](docs/normalization.md) | Functional dependencies and normal forms |
 | [docs/constraint-tests.md](docs/constraint-tests.md) | Every constraint and trigger with the test that proves it |
