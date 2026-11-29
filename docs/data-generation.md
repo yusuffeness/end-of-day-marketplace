@@ -17,7 +17,7 @@ docker compose --profile perf up -d mysql-perf
 
 # 2. Create the schema: start the backend once with the perf profile against that server, wait for
 #    "Started EndOfDayBackendApplication", then stop it. Flyway applies the migrations; the perf
-#    profile loads no demo data.
+#    profile loads no demo data. Stop a running dev backend first: both use port 8080.
 cd backend
 MYSQL_PORT=3308 ./mvnw spring-boot:run -Dspring-boot.run.profiles=perf
 #    PowerShell: $env:MYSQL_PORT = "3308"; .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=perf"

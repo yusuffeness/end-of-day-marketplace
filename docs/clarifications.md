@@ -39,5 +39,9 @@ This file records details the project report left open and how they were resolve
 | 6, 8.2 | Report figures | an order belongs to a report range by its creation time; units sold exclude cancelled orders only (not picked up orders stay paid); net collection is successful charges minus successful refunds; the ratings are the reviews of the orders in the range. |
 | 7.3 | Platform report connection | the platform report is read through a separate read-only pool of eod_report (password EOD_REPORT_PASSWORD), which is not the application's data source and can read views only. |
 | 6, 7.3 | Administrator safeguards | an administrator cannot deactivate their own account (EOD-027) or revoke their own YONETICI role (EOD-028), so that the platform cannot lose its last administrator by accident. |
+| 8.1 | Performance database | the 250,000-order data set is loaded into a second MySQL server of the same image and settings (compose profile perf, port MYSQL_PERF_PORT), so that it never mixes with the demo data of the dev profile. |
+| 8.1 | Generated data | Faker (tr_TR) names with seed 372, email addresses on example.com, phone numbers in the unused 000 range, one precomputed BCrypt hash; dates relative to the generation day; loaded with LOAD DATA LOCAL INFILE with every trigger active (data-generation.md). |
+| 8.1 | Index migration | the indexes chosen by measurement are created by V7__create_indexes.sql; V6 was already taken by the report views. |
+| 8.1 | Chosen indexes | PAKET_ILANI(isletme_id, durum, teslim_baslangic), SIPARIS(isletme_id, olusturulma_zamani) and SIPARIS(musteri_id, olusturulma_zamani) are kept; ODEME_ISLEMI(siparis_id, islem_turu, durum) is dropped because it showed no measurable gain and slowed inserts; the foreign key indexes on the same leading columns stay (performance.md). |
 
 Later entries are added when a detail is decided.
